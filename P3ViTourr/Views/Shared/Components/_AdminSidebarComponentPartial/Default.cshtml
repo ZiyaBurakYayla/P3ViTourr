@@ -1,0 +1,79 @@
+﻿@{
+    var currentUrl = Context.Request.Path.Value ?? "";
+}
+
+<aside id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon"><i class="bi bi-compass-fill"></i></div>
+        <div class="brand-text">
+            <span class="brand-name">ViTour</span>
+            <span class="brand-sub">Admin Panel</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Genel</div>
+
+        <a href="/Dashboard/Index"
+           class="nav-item-link @(currentUrl.StartsWith("/Dashboard") ? "active" : "")"
+           title="Dashboard">
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span class="nav-label">Dashboard</span>
+        </a>
+
+        <a href="/AdminTour/Index"
+           class="nav-item-link @(currentUrl.StartsWith("/AdminTour") ? "active" : "")"
+           title="Turlar">
+            <i class="bi bi-map-fill"></i>
+            <span class="nav-label">Turlar</span>
+        </a>
+
+        <a href="/AdminBooking/Index"
+           class="nav-item-link @(currentUrl.StartsWith("/AdminBooking") ? "active" : "")"
+           title="Rezervasyonlar">
+            <i class="bi bi-calendar2-check-fill"></i>
+            <span class="nav-label">Rezervasyonlar</span>
+        </a>
+
+        <a href="/AdminCategory/Index"
+           class="nav-item-link @(currentUrl.StartsWith("/AdminCategory") ? "active" : "")"
+           title="Kategoriler">
+            <i class="bi bi-tag-fill"></i>
+            <span class="nav-label">Kategoriler</span>
+        </a>
+
+        <a href="/AdminReview/Index"
+           class="nav-item-link @(currentUrl.StartsWith("/AdminReview") ? "active" : "")"
+           title="Yorumlar">
+            <i class="bi bi-chat-square-text-fill"></i>
+            <span class="nav-label">Yorumlar</span>
+        </a>
+
+        <a href="/AdminDestination/Index"
+           class="nav-item-link @(currentUrl.StartsWith("/AdminDestination") ? "active" : "")"
+           title="Destinasyonlar">
+            <i class="bi bi-geo-alt-fill"></i>
+            <span class="nav-label">Destinasyonlar</span>
+        </a>
+
+        <div class="nav-section-label">Analitik</div>
+
+        <a href="/Report/Index"
+           class="nav-item-link @(currentUrl.StartsWith("/Report") ? "active" : "")"
+           title="Raporlar">
+            <i class="bi bi-bar-chart-line-fill"></i>
+            <span class="nav-label">Raporlar</span>
+        </a>
+
+        <div class="nav-section-label">Sistem</div>
+
+        <a href="/Setting/Index"
+           class="nav-item-link @(currentUrl.StartsWith("/Setting") ? "active" : "")"
+           title="Ayarlar">
+            <i class="bi bi-gear-fill"></i>
+            <span class="nav-label">Ayarlar</span>
+        </a>
+    </nav>
+</aside>
+
+<div id="sidebar-backdrop"></div>

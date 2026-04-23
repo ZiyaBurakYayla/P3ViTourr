@@ -1,0 +1,811 @@
+﻿@model P3ViTourr.Dtos.TourDtos.UpdateTourDto
+@{
+    ViewData["Title"] = "Turu Güncelle";
+    Layout = "~/Views/Shared/_TourLayout.cshtml";
+
+    var duration = Model.Duration > 0 ? Model.Duration : 1;
+    var tourPlans = Model.TourPlans ?? new List<P3ViTourr.Dtos.TourDtos.TourPlanDto>();
+    var imageUrls = Model.ImageUrls ?? new List<string>();
+    var availableDates = Model.AvailableDates ?? new List<P3ViTourr.Dtos.TourDtos.UpdateTourDateDto>();
+}
+
+@section Styles {
+    <style>
+        :root {
+            --accent: #2d9cdb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --navy: #1e293b;
+            --border: #e2e8f0;
+            --muted: #64748b;
+            --soft: #f8fafc;
+        }
+
+        .page-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 0 0 22px;
+        }
+
+        .tabs-wrapper {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 20px;
+            scrollbar-width: thin;
+        }
+
+        .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all .15s;
+            flex-shrink: 0;
+        }
+
+            .tab-btn i {
+                font-size: 13px;
+            }
+
+            .tab-btn.active {
+                background: var(--accent);
+                color: #fff;
+                border-color: var(--accent);
+            }
+
+            .tab-btn:not(.active):hover {
+                background: #f1f5f9;
+                color: var(--navy);
+                border-color: #cbd5e1;
+            }
+
+        .tab-pane {
+            display: none;
+            animation: fadeIn .2s ease-out;
+        }
+
+            .tab-pane.active {
+                display: block;
+            }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .form-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            background: var(--soft);
+        }
+
+        .card-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-card-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .fci-blue {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .fci-purple {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .fci-yellow {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .fci-green {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .form-card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--navy);
+            margin: 0;
+        }
+
+        .form-card-body {
+            padding: 22px;
+        }
+
+        .toggle-pill {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 5px 14px;
+            flex-shrink: 0;
+        }
+
+            .toggle-pill .form-check-input {
+                width: 38px;
+                height: 20px;
+                cursor: pointer;
+                margin: 0;
+            }
+
+            .toggle-pill .form-check-label {
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--navy);
+                cursor: pointer;
+                margin: 0;
+            }
+
+        .form-label-custom {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 7px;
+        }
+
+        .form-control-custom {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: var(--soft);
+            font-size: 13.5px;
+            color: var(--navy);
+            outline: none;
+            transition: border-color .15s,box-shadow .15s;
+            font-family: inherit;
+        }
+
+            .form-control-custom:focus {
+                border-color: var(--accent);
+                background: #fff;
+                box-shadow: 0 0 0 3px rgba(45,156,219,.12);
+            }
+
+        textarea.form-control-custom {
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .lang-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .lang-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--soft);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+            .lang-tab-btn.active {
+                background: var(--navy);
+                color: #fff;
+                border-color: var(--navy);
+            }
+
+        .lang-panel {
+            display: none;
+        }
+
+            .lang-panel.active {
+                display: block;
+                animation: fadeIn .2s ease-out;
+            }
+
+        .lang-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @@media (max-width:640px) {
+            .lang-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .badge-selector {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 10px;
+        }
+
+        @@media (max-width:600px) {
+            .badge-selector {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .badge-option input {
+            display: none;
+        }
+
+        .badge-option label {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            background: var(--soft);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            transition: all .15s;
+        }
+
+            .badge-option label:hover {
+                border-color: var(--accent);
+                color: var(--navy);
+            }
+
+        .badge-option input:checked + label {
+            border-color: var(--accent);
+            background: #f0f9ff;
+            color: var(--accent);
+        }
+
+        .badge-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .price-input-group {
+            display: flex;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--soft);
+        }
+
+        .price-symbol {
+            background: #e2e8f0;
+            color: #475569;
+            padding: 10px 14px;
+            font-weight: 700;
+            font-size: 14px;
+            border-right: 1px solid #cbd5e1;
+            min-width: 42px;
+            text-align: center;
+        }
+
+        .price-input-group .form-control-custom {
+            border: none;
+            border-radius: 0;
+            background: transparent;
+        }
+
+        /* Tarih satırı — 5 kolon: başlangıç, bitiş, kontenjan, kayıtlı, sil */
+        .date-entry-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto auto;
+            gap: 12px;
+            align-items: end;
+            background: var(--soft);
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+        }
+
+        @@media (max-width:700px) {
+            .date-entry-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .enrolled-badge {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(26,107,74,.08);
+            border: 1px solid rgba(26,107,74,.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #15803d;
+            white-space: nowrap;
+            align-self: end;
+        }
+
+            .enrolled-badge i {
+                font-size: 13px;
+            }
+
+        .btn-remove-date {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #fef2f2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background .15s;
+            align-self: end;
+        }
+
+            .btn-remove-date:hover {
+                background: #fee2e2;
+            }
+
+        /* Kapasite bilgi kutusu */
+        .cap-info-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(26,107,74,.06);
+            border: 1px solid rgba(26,107,74,.15);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #15803d;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+            .cap-info-box i {
+                color: var(--accent);
+                flex-shrink: 0;
+            }
+
+        .gallery-item-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+            .gallery-item-row .form-control-custom {
+                flex: 1;
+            }
+
+        .btn-remove-img {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: #fef2f2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background .15s;
+        }
+
+            .btn-remove-img:hover {
+                background: #fee2e2;
+            }
+
+        .btn-add-row {
+            display: block;
+            width: 100%;
+            background: #f0f9ff;
+            color: #0369a1;
+            border: 1px dashed #7dd3fc;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: background .15s;
+        }
+
+            .btn-add-row:hover {
+                background: #e0f2fe;
+            }
+
+        .btn-submit-main {
+            padding: 14px;
+            background: var(--success);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            width: 100%;
+            cursor: pointer;
+            transition: background .15s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            margin-top: 8px;
+        }
+
+            .btn-submit-main:hover {
+                background: #059669;
+            }
+
+        .lang-divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 20px 0;
+        }
+    </style>
+}
+
+<p class="page-eyebrow">Tur Yönetimi</p>
+<h1 class="page-title">Turu Güncelle</h1>
+
+<form method="post" id="updateTourForm" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="tabs-wrapper">
+        <button type="button" class="tab-btn active" onclick="openTab('basic', this)"><i class="bi bi-info-circle"></i> Temel Bilgiler</button>
+        <button type="button" class="tab-btn" onclick="openTab('prices', this)"><i class="bi bi-currency-dollar"></i> Fiyatlandırma</button>
+        <button type="button" class="tab-btn" onclick="openTab('dates', this)"><i class="bi bi-calendar-check"></i> Tarihler</button>
+        <button type="button" class="tab-btn" onclick="openTab('gallery', this)"><i class="bi bi-images"></i> Galeri</button>
+        @for (int i = 0; i < duration; i++)
+        {
+            <button type="button" class="tab-btn" onclick="openTab('day-@(i + 1)', this)"><i class="bi bi-calendar-event"></i> @(i + 1). Gün</button>
+        }
+    </div>
+
+    <div id="tab-contents">
+
+        <!-- TEMEL BİLGİLER -->
+        <div id="pane-basic" class="tab-pane active">
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="card-header-left">
+                        <div class="form-card-icon fci-blue"><i class="bi bi-info-circle-fill"></i></div>
+                        <p class="form-card-title">Dil ve Genel Bilgiler</p>
+                    </div>
+                    <div class="toggle-pill">
+                        <input class="form-check-input" type="checkbox" asp-for="IsActive" id="isActiveToggle" role="switch">
+                        <label class="form-check-label" for="isActiveToggle">Tur Yayında</label>
+                    </div>
+                </div>
+                <div class="form-card-body">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label class="form-label-custom">Kategori</label>
+                            <select asp-for="CategoryId" class="form-control-custom" asp-items="ViewBag.Categories"></select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label-custom">Lokasyon</label>
+                            <select asp-for="DestinationId" class="form-control-custom" asp-items="ViewBag.Destinations"></select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label-custom">Süre (Gün)</label>
+                            <input asp-for="Duration" class="form-control-custom" type="number" min="1" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label-custom">Kapasite</label>
+                            <input asp-for="Capacity" class="form-control-custom" type="number" min="1" />
+                        </div>
+                    </div>
+                    <div class="lang-grid mb-4">
+                        <div>
+                            <label class="form-label-custom">Tur Adı (Türkçe)</label>
+                            <input name="Title[tr]" value="@(Model.Title?.ContainsKey("tr") == true ? Model.Title["tr"] : "")" class="form-control-custom" />
+                        </div>
+                        <div>
+                            <label class="form-label-custom">Tour Name (English)</label>
+                            <input name="Title[en]" value="@(Model.Title?.ContainsKey("en") == true ? Model.Title["en"] : "")" class="form-control-custom" />
+                        </div>
+                    </div>
+                    <div class="lang-grid mb-4">
+                        <div>
+                            <label class="form-label-custom">Açıklama (Türkçe)</label>
+                            <textarea name="Description[tr]" class="form-control-custom" rows="4">@(Model.Description?.ContainsKey("tr") == true ? Model.Description["tr"] : "")</textarea>
+                        </div>
+                        <div>
+                            <label class="form-label-custom">Description (English)</label>
+                            <textarea name="Description[en]" class="form-control-custom" rows="4">@(Model.Description?.ContainsKey("en") == true ? Model.Description["en"] : "")</textarea>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label-custom" style="margin-bottom:12px">Tur Rozeti</label>
+                        <div class="badge-selector">
+                            <div class="badge-option"><input type="radio" asp-for="Badge" value="" id="badge-none" /><label for="badge-none"><span class="badge-dot" style="background:#94a3b8"></span> Yok</label></div>
+                            <div class="badge-option"><input type="radio" asp-for="Badge" value="Popular" id="badge-popular" /><label for="badge-popular"><span class="badge-dot" style="background:#f59e0b"></span> Popüler</label></div>
+                            <div class="badge-option"><input type="radio" asp-for="Badge" value="New" id="badge-new" /><label for="badge-new"><span class="badge-dot" style="background:#10b981"></span> Yeni</label></div>
+                            <div class="badge-option"><input type="radio" asp-for="Badge" value="Limited" id="badge-limited" /><label for="badge-limited"><span class="badge-dot" style="background:#ef4444"></span> Sınırlı</label></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FİYATLANDIRMA -->
+        <div id="pane-prices" class="tab-pane">
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="card-header-left">
+                        <div class="form-card-icon fci-purple"><i class="bi bi-currency-dollar"></i></div>
+                        <p class="form-card-title">Fiyatlandırma</p>
+                    </div>
+                </div>
+                <div class="form-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label-custom">USD Fiyatı</label>
+                            <div class="price-input-group"><span class="price-symbol">$</span><input asp-for="PriceUSD" class="form-control-custom" type="number" step="0.01" placeholder="0.00" /></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom">EUR Fiyatı</label>
+                            <div class="price-input-group"><span class="price-symbol">€</span><input asp-for="PriceEUR" class="form-control-custom" type="number" step="0.01" placeholder="0.00" /></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom">TRY Fiyatı</label>
+                            <div class="price-input-group"><span class="price-symbol">₺</span><input asp-for="PriceTRY" class="form-control-custom" type="number" step="0.01" placeholder="0.00" /></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TARİHLER -->
+        <div id="pane-dates" class="tab-pane">
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="card-header-left">
+                        <div class="form-card-icon fci-yellow"><i class="bi bi-calendar-check"></i></div>
+                        <p class="form-card-title">Kontenjanlı Tarih Aralıkları</p>
+                    </div>
+                </div>
+                <div class="form-card-body">
+
+                    <div class="cap-info-box">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span><strong>Kontenjan:</strong> Her sefer için maksimum katılımcı sayısı. <strong>Kayıtlı</strong> alanı mevcut onaylı kayıt sayısını gösterir — bu alan değiştirilemez.</span>
+                    </div>
+
+                    <div id="tour-dates-list">
+                        @for (int i = 0; i < availableDates.Count; i++)
+                        {
+                            var d = availableDates[i];
+                            var free = d.Capacity - d.EnrolledCount;
+                            var isFull = free <= 0;
+                            <div class="date-entry-row">
+                                <div>
+                                    <label class="form-label-custom">Başlangıç</label>
+                                    <input type="hidden" name="AvailableDates[@i].Id" value="@d.Id" />
+                                    <input type="date" name="AvailableDates[@i].StartDate"
+                                           value="@d.StartDate.ToString("yyyy-MM-dd")"
+                                           class="form-control-custom" />
+                                </div>
+                                <div>
+                                    <label class="form-label-custom">Bitiş</label>
+                                    <input type="date" name="AvailableDates[@i].EndDate"
+                                           value="@d.EndDate.ToString("yyyy-MM-dd")"
+                                           class="form-control-custom" />
+                                </div>
+                                <div>
+                                    <label class="form-label-custom">Kontenjan <span style="color:var(--accent)">*</span></label>
+                                    <input type="hidden" name="AvailableDates[@i].EnrolledCount" value="@d.EnrolledCount" />
+                                    <input type="number" name="AvailableDates[@i].Capacity"
+                                           value="@d.Capacity" min="@d.EnrolledCount"
+                                           class="form-control-custom"
+                                           title="En az @d.EnrolledCount olmalı (kayıtlı kişi sayısı)" />
+                                </div>
+                                <div class="enrolled-badge" title="Onaylı kayıt sayısı — değiştirilemez">
+                                    <i class="bi bi-people-fill"></i>
+                                    @d.EnrolledCount kayıtlı
+                                    @if (isFull)
+                                    {
+                                        <span style="color:#ef4444; font-size:11px;">(Dolu)</span>
+                                    }
+                                    else
+                                    {
+                                        <span style="color:#64748b; font-size:11px;">(@free boş)</span>
+                                    }
+                                </div>
+                                <button type="button" class="btn-remove-date" onclick="this.parentElement.remove()" title="Sil">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        }
+                    </div>
+
+                    <button type="button" class="btn-add-row" onclick="addDateRow()">
+                        <i class="bi bi-plus-circle-fill"></i> Yeni Tarih Aralığı Ekle
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- GALERİ -->
+        <div id="pane-gallery" class="tab-pane">
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="card-header-left">
+                        <div class="form-card-icon fci-yellow"><i class="bi bi-images"></i></div>
+                        <p class="form-card-title">Görsel Galerisi</p>
+                    </div>
+                </div>
+                <div class="form-card-body">
+                    <div id="gallery-inputs-container">
+                        @for (int i = 0; i < imageUrls.Count; i++)
+                        {
+                            <div class="gallery-item-row">
+                                <label class="form-label-custom mb-0" style="min-width:68px;white-space:nowrap">Görsel @(i + 1)</label>
+                                <input name="ImageUrls[@i]" value="@imageUrls[i]" class="form-control-custom" placeholder="https://..." />
+                                <button type="button" class="btn-remove-img" onclick="this.parentElement.remove()" title="Sil"><i class="bi bi-x"></i></button>
+                            </div>
+                        }
+                    </div>
+                    <button type="button" class="btn-add-row" onclick="addGalleryInput()"><i class="bi bi-plus-circle-fill"></i> Görsel URL Ekle</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- GÜNLÜK PLANLAR -->
+        @for (int i = 0; i < duration; i++)
+        {
+            var plan = tourPlans.FirstOrDefault(x => x.DayNumber == (i + 1));
+            <div id="pane-day-@(i + 1)" class="tab-pane">
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <div class="card-header-left">
+                            <div class="form-card-icon fci-green"><i class="bi bi-calendar-event"></i></div>
+                            <p class="form-card-title">@(i + 1). Gün Programı</p>
+                        </div>
+                    </div>
+                    <div class="form-card-body">
+                        <input type="hidden" name="TourPlans[@i].DayNumber" value="@(i + 1)" />
+                        <div class="lang-grid mb-3">
+                            <div>
+                                <label class="form-label-custom">Başlık (Türkçe)</label>
+                                <input name="TourPlans[@i].Title[tr]" value="@(plan?.Title?.ContainsKey("tr") == true ? plan.Title["tr"] : "")" class="form-control-custom" />
+                            </div>
+                            <div>
+                                <label class="form-label-custom">Title (English)</label>
+                                <input name="TourPlans[@i].Title[en]" value="@(plan?.Title?.ContainsKey("en") == true ? plan.Title["en"] : "")" class="form-control-custom" />
+                            </div>
+                        </div>
+                        <hr class="lang-divider" />
+                        <div class="lang-grid">
+                            <div>
+                                <label class="form-label-custom">Açıklama (Türkçe)</label>
+                                <textarea name="TourPlans[@i].Description[tr]" class="form-control-custom" rows="5">@(plan?.Description?.ContainsKey("tr") == true ? plan.Description["tr"] : "")</textarea>
+                            </div>
+                            <div>
+                                <label class="form-label-custom">Description (English)</label>
+                                <textarea name="TourPlans[@i].Description[en]" class="form-control-custom" rows="5">@(plan?.Description?.ContainsKey("en") == true ? plan.Description["en"] : "")</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <button type="submit" class="btn-submit-main">
+        <i class="bi bi-save-fill"></i> Değişiklikleri Kaydet
+    </button>
+</form>
+
+@section Scripts {
+    <script>
+        function openTab(tabId, btn) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('pane-' + tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        let dateIdx = @availableDates.Count;
+        function addDateRow() {
+            const container = document.getElementById('tour-dates-list');
+            const row = document.createElement('div');
+            row.className = 'date-entry-row';
+            row.innerHTML = `
+                <div>
+                    <label class="form-label-custom">Başlangıç</label>
+                    <input type="date" name="AvailableDates[${dateIdx}].StartDate" class="form-control-custom" />
+                </div>
+                <div>
+                    <label class="form-label-custom">Bitiş</label>
+                    <input type="date" name="AvailableDates[${dateIdx}].EndDate" class="form-control-custom" />
+                </div>
+                <div>
+                    <label class="form-label-custom">Kontenjan <span style="color:var(--accent)">*</span></label>
+                    <input type="hidden" name="AvailableDates[${dateIdx}].EnrolledCount" value="0" />
+                    <input type="number" name="AvailableDates[${dateIdx}].Capacity" class="form-control-custom" value="20" min="1" />
+                </div>
+                <div class="enrolled-badge"><i class="bi bi-people-fill"></i> 0 kayıtlı <span style="color:#64748b;font-size:11px;">(20 boş)</span></div>
+                <button type="button" class="btn-remove-date" onclick="this.parentElement.remove()" title="Sil"><i class="bi bi-x"></i></button>`;
+            container.appendChild(row);
+            dateIdx++;
+        }
+
+        let imgIdx = @imageUrls.Count;
+        function addGalleryInput() {
+            const container = document.getElementById('gallery-inputs-container');
+            const div = document.createElement('div');
+            div.className = 'gallery-item-row';
+            div.innerHTML = `
+                <label class="form-label-custom mb-0" style="min-width:68px;white-space:nowrap">Görsel ${imgIdx + 1}</label>
+                <input name="ImageUrls[${imgIdx}]" class="form-control-custom" placeholder="https://..." />
+                <button type="button" class="btn-remove-img" onclick="this.parentElement.remove()" title="Sil"><i class="bi bi-x"></i></button>`;
+            container.appendChild(div);
+            imgIdx++;
+        }
+    </script>
+}

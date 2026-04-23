@@ -1,0 +1,664 @@
+﻿@using Microsoft.Extensions.Localization
+@{
+    ViewData["Title"] = "Raporlar";
+    Layout = "~/Views/Shared/_TourLayout.cshtml";
+
+    // Controller'dan gelen veriler
+    var totalTours = ViewBag.TotalTours ?? 0;
+    var totalBookings = ViewBag.TotalBookings ?? 0;
+    var totalRevenue = ViewBag.TotalRevenue ?? 0m;
+    var avgRating = ViewBag.AvgRating ?? 0.0;
+    var topTours = ViewBag.TopTours as List<dynamic> ?? new List<dynamic>();
+    var monthlyBookings = ViewBag.MonthlyBookings as List<dynamic> ?? new List<dynamic>();
+    var destinationStats = ViewBag.DestinationStats as List<dynamic> ?? new List<dynamic>();
+    var recentBookings = ViewBag.RecentBookings as List<dynamic> ?? new List<dynamic>();
+    var occupancyRate = ViewBag.OccupancyRate ?? 0.0;
+}
+
+<style>
+    .report-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .kpi-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px 22px;
+        border: 1px solid var(--border);
+        box-shadow: var(--sh-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: transform .22s, box-shadow .22s;
+        animation: fadeUp .4s ease both;
+    }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--sh-md);
+        }
+
+        .kpi-card:nth-child(2) {
+            animation-delay: .05s;
+        }
+
+        .kpi-card:nth-child(3) {
+            animation-delay: .10s;
+        }
+
+        .kpi-card:nth-child(4) {
+            animation-delay: .15s;
+        }
+
+    .kpi-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    .kpi-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: .6px;
+    }
+
+    .kpi-value {
+        font-family: 'Instrument Serif', serif;
+        font-size: 32px;
+        color: var(--navy);
+        line-height: 1;
+    }
+
+    .kpi-sub {
+        font-size: 12px;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .kpi-up {
+        color: var(--success);
+        font-weight: 600;
+    }
+
+    .kpi-down {
+        color: var(--danger);
+        font-weight: 600;
+    }
+
+    /* Charts row */
+    .charts-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .chart-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 22px;
+        border: 1px solid var(--border);
+        box-shadow: var(--sh-sm);
+        animation: fadeUp .45s ease both;
+    }
+
+    .chart-card-title {
+        font-family: 'Instrument Serif', serif;
+        font-size: 17px;
+        color: var(--navy);
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .chart-card-title i {
+            color: var(--accent);
+            font-size: 16px;
+        }
+
+    /* Bar chart — pure CSS */
+    .bar-chart {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        height: 160px;
+        padding-bottom: 28px;
+        position: relative;
+        border-bottom: 2px solid var(--border);
+    }
+
+    .bar-col {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        height: 100%;
+        justify-content: flex-end;
+    }
+
+    .bar {
+        width: 100%;
+        border-radius: 6px 6px 0 0;
+        background: linear-gradient(180deg, #1a6b4a, #145238);
+        transition: opacity .2s;
+        cursor: pointer;
+        position: relative;
+        min-height: 4px;
+    }
+
+        .bar:hover {
+            opacity: .8;
+        }
+
+    .bar-tooltip {
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--navy);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 6px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .15s;
+    }
+
+    .bar:hover .bar-tooltip {
+        opacity: 1;
+    }
+
+    .bar-label {
+        font-size: 10px;
+        color: var(--text-muted);
+        font-weight: 500;
+        text-align: center;
+        margin-top: 6px;
+    }
+
+    /* Donut chart — CSS conic */
+    .donut-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .donut {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .donut-center {
+        position: absolute;
+        text-align: center;
+    }
+
+    .donut-pct {
+        font-family: 'Instrument Serif', serif;
+        font-size: 28px;
+        color: var(--navy);
+        line-height: 1;
+    }
+
+    .donut-sub-label {
+        font-size: 10px;
+        color: var(--text-muted);
+    }
+
+    .donut-legend {
+        width: 100%;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        margin-bottom: 8px;
+    }
+
+    .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        flex-shrink: 0;
+    }
+
+    .legend-name {
+        flex: 1;
+        color: var(--text-muted);
+    }
+
+    .legend-val {
+        font-weight: 700;
+        color: var(--navy);
+    }
+
+    /* Bottom row */
+    .bottom-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    /* Top tours list */
+    .top-tour-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 0;
+        border-bottom: 1px solid rgba(0,0,0,.05);
+    }
+
+        .top-tour-item:last-child {
+            border-bottom: none;
+        }
+
+    .top-tour-rank {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--accent-lite);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent-dk);
+        flex-shrink: 0;
+    }
+
+        .top-tour-rank.gold {
+            background: rgba(245,158,11,.12);
+            color: #b45309;
+        }
+
+        .top-tour-rank.silver {
+            background: rgba(100,116,139,.12);
+            color: #475569;
+        }
+
+        .top-tour-rank.bronze {
+            background: rgba(180,83,9,.1);
+            color: #92400e;
+        }
+
+    .top-tour-img {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        object-fit: cover;
+        flex-shrink: 0;
+        background: var(--surface);
+    }
+
+    .top-tour-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--navy);
+        line-height: 1.3;
+    }
+
+    .top-tour-meta {
+        font-size: 11.5px;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    .top-tour-count {
+        margin-left: auto;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--accent);
+        flex-shrink: 0;
+    }
+
+    /* Progress bar */
+    .prog-row {
+        margin-bottom: 14px;
+    }
+
+    .prog-label-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12.5px;
+        margin-bottom: 5px;
+    }
+
+        .prog-label-row .name {
+            font-weight: 600;
+            color: var(--navy);
+        }
+
+        .prog-label-row .val {
+            color: var(--text-muted);
+        }
+
+    .prog-track {
+        height: 6px;
+        background: var(--surface);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .prog-fill {
+        height: 100%;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #1a6b4a, #2d9966);
+        transition: width .8s cubic-bezier(.4,0,.2,1);
+    }
+
+    @@media (max-width: 1200px) {
+        .report-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .charts-row {
+            grid-template-columns: 1fr;
+        }
+
+        .bottom-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .report-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">Raporlar <span>&amp; Analitik</span></h1>
+    <p style="color:var(--text-muted); font-size:13.5px; margin:0;">Güncel verilerle tur performansını takip edin</p>
+</div>
+
+<!-- KPI kartları -->
+<div class="report-grid">
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Toplam Tur</span>
+            <div class="kpi-icon" style="background:rgba(26,107,74,.1);">
+                <i class="bi bi-map-fill" style="color:var(--accent);"></i>
+            </div>
+        </div>
+        <div class="kpi-value">@totalTours</div>
+        <div class="kpi-sub"><span class="kpi-up"><i class="bi bi-arrow-up-short"></i> Aktif turlar</span></div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Rezervasyon</span>
+            <div class="kpi-icon" style="background:rgba(59,130,246,.1);">
+                <i class="bi bi-calendar2-check-fill" style="color:#3b82f6;"></i>
+            </div>
+        </div>
+        <div class="kpi-value">@totalBookings</div>
+        <div class="kpi-sub"><i class="bi bi-clock" style="font-size:11px;"></i> Toplam rezervasyon</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Toplam Gelir</span>
+            <div class="kpi-icon" style="background:rgba(16,185,129,.1);">
+                <i class="bi bi-currency-dollar" style="color:#10b981;"></i>
+            </div>
+        </div>
+        <div class="kpi-value">$@((totalRevenue as decimal?) == null ? "0" : ((decimal)totalRevenue).ToString("N0"))</div>
+        <div class="kpi-sub"><span class="kpi-up"><i class="bi bi-arrow-up-short"></i> USD bazlı hesap</span></div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Ort. Puan</span>
+            <div class="kpi-icon" style="background:rgba(245,158,11,.1);">
+                <i class="bi bi-star-fill" style="color:#f59e0b;"></i>
+            </div>
+        </div>
+        <div class="kpi-value">@(string.Format("{0:0.0}", avgRating))</div>
+        <div class="kpi-sub">
+            @for (int s = 0; s < 5; s++)
+            {
+                <i class="bi bi-star-fill" style="font-size:11px; color:@(s < Math.Round((double)avgRating) ? "#f59e0b" : "#e2e8f0");"></i>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-row">
+    <!-- Aylık rezervasyon bar chart -->
+    <div class="chart-card">
+        <div class="chart-card-title">
+            <i class="bi bi-bar-chart-fill"></i>
+            Aylık Rezervasyon Trendi
+        </div>
+        @{
+            // Eğer controller veri göndermediyse örnek ay isimleri
+            var months = new[] { "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara" };
+            var counts = new int[12];
+            if (monthlyBookings.Any())
+            {
+                foreach (var m in monthlyBookings)
+                {
+                    int idx = (int)m.Month - 1;
+                    if (idx >= 0 && idx < 12) counts[idx] = (int)m.Count;
+                }
+            }
+            var maxCount = counts.Max() > 0 ? counts.Max() : 1;
+        }
+        <div class="bar-chart">
+            @for (int i = 0; i < 12; i++)
+            {
+                var heightPct = (int)((counts[i] / (double)maxCount) * 100);
+                <div class="bar-col">
+                    <div class="bar" style="height:@heightPct%;">
+                        <div class="bar-tooltip">@counts[i] rezervasyon</div>
+                    </div>
+                    <div class="bar-label">@months[i]</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Doluluk oranı -->
+    <div class="chart-card">
+        <div class="chart-card-title">
+            <i class="bi bi-pie-chart-fill"></i>
+            Doluluk Oranı
+        </div>
+        @{
+            var occ = Math.Min(100, Math.Max(0, (double)occupancyRate));
+            var occInt = (int)Math.Round(occ);
+            // Conic gradient
+            var deg = (int)(occ * 3.6);
+        }
+        <div class="donut-wrap">
+            <div class="donut" style="background: conic-gradient(#1a6b4a @(deg)deg, #e4e9f0 @(deg)deg);">
+                <div style="width:90px;height:90px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+                    <div class="donut-pct">@occInt%</div>
+                    <div class="donut-sub-label">Dolu</div>
+                </div>
+            </div>
+            <div class="donut-legend" style="width:100%;">
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:#1a6b4a;"></div>
+                    <span class="legend-name">Dolu Kapasite</span>
+                    <span class="legend-val">@occInt%</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:#e4e9f0;"></div>
+                    <span class="legend-name">Boş Kapasite</span>
+                    <span class="legend-val">@(100 - occInt)%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom row -->
+<div class="bottom-row">
+    <!-- En çok rezervasyon alan turlar -->
+    <div class="chart-card">
+        <div class="chart-card-title">
+            <i class="bi bi-trophy-fill"></i>
+            En Popüler Turlar
+        </div>
+        @if (topTours.Any())
+        {
+            int rank = 1;
+            foreach (var t in topTours.Take(5))
+            {
+                var rankClass = rank == 1 ? "gold" : rank == 2 ? "silver" : rank == 3 ? "bronze" : "";
+                string tourName = "";
+                if (t.Title is IDictionary<string, object> dict)
+                    tourName = dict.ContainsKey("tr") ? dict["tr"]?.ToString() ?? "" : dict.Values.FirstOrDefault()?.ToString() ?? "";
+                else
+                    tourName = t.Title?.ToString() ?? "Tur";
+
+                <div class="top-tour-item">
+                    <div class="top-tour-rank @rankClass">@rank</div>
+                    @if (t.ImageUrl != null)
+                    {
+                        <img class="top-tour-img" src="@t.ImageUrl" alt="@tourName" onerror="this.style.display='none'">
+                    }
+                    <div>
+                        <div class="top-tour-name">@tourName</div>
+                        <div class="top-tour-meta">@t.Duration gün · @t.DestinationName</div>
+                    </div>
+                    <div class="top-tour-count">@t.BookingCount rez.</div>
+                </div>
+                rank++;
+            }
+        }
+        else
+        {
+            <p style="color:var(--text-muted); font-size:13px; text-align:center; padding:24px 0;">
+                <i class="bi bi-inbox" style="font-size:28px; display:block; margin-bottom:8px; opacity:.35;"></i>
+                Henüz rezervasyon verisi yok
+            </p>
+        }
+    </div>
+
+    <!-- Destinasyon bazlı dağılım -->
+    <div class="chart-card">
+        <div class="chart-card-title">
+            <i class="bi bi-geo-alt-fill"></i>
+            Destinasyon Dağılımı
+        </div>
+        @{
+            var colors = new[] { "#1a6b4a", "#2d9966", "#3bb077", "#5ec491", "#85d4ad" };
+            int ci = 0;
+        }
+        @if (destinationStats.Any())
+        {
+            var maxDest = (int)destinationStats.Max(d => (object)d.TourCount);
+            if (maxDest == 0) maxDest = 1;
+            foreach (var d in destinationStats.Take(5))
+            {
+                var pct = (int)((d.TourCount / (double)maxDest) * 100);
+                <div class="prog-row">
+                    <div class="prog-label-row">
+                        <span class="name">@d.Name</span>
+                        <span class="val">@d.TourCount tur</span>
+                    </div>
+                    <div class="prog-track">
+                        <div class="prog-fill" style="width:@pct%; background:@colors[ci % colors.Length];"></div>
+                    </div>
+                </div>
+                ci++;
+            }
+        }
+        else
+        {
+            <p style="color:var(--text-muted); font-size:13px; text-align:center; padding:24px 0;">
+                <i class="bi bi-geo" style="font-size:28px; display:block; margin-bottom:8px; opacity:.35;"></i>
+                Destinasyon verisi yok
+            </p>
+        }
+    </div>
+</div>
+
+<!-- Son Rezervasyonlar -->
+<div class="admin-table-wrap" style="animation: fadeUp .5s ease both;">
+    <div class="admin-table-header">
+        <h5><i class="bi bi-clock-history me-2" style="color:var(--accent); font-size:16px;"></i>Son Rezervasyonlar</h5>
+        <a href="/AdminBooking/Index" class="btn-ghost-admin" style="font-size:12.5px; padding:6px 14px;">
+            Tümünü Gör <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>MÜŞTERİ</th>
+                <th>TUR</th>
+                <th>TARİH</th>
+                <th>KİŞİ</th>
+                <th>TUTAR</th>
+
+            </tr>
+        </thead>
+        <tbody>
+            @if (recentBookings.Any())
+            {
+                foreach (var b in recentBookings.Take(8))
+                {
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:9px;">
+                                <div style="width:30px;height:30px;border-radius:8px;background:var(--accent-lite);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent);flex-shrink:0;">
+                                    @(b.CustomerName?.ToString()?.Substring(0, 1)?.ToUpper() ?? "?")
+                                </div>
+                                <span style="font-weight:600;font-size:13px;">@b.CustomerName</span>
+                            </div>
+                        </td>
+                        <td style="font-size:13px;">@b.TourName</td>
+                        <td style="font-size:12.5px; color:var(--text-muted);">@(((DateTime)b.BookingDate).ToString("dd MMM yyyy"))</td>
+                        <td style="font-size:13px; font-weight:600;">@b.ParticipantCount kişi</td>
+                        <td style="font-size:13px; font-weight:700; color:var(--accent-dk);">$@(((decimal)b.TotalPrice).ToString("N0"))</td>
+
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" style="text-align:center; color:var(--text-muted); padding:32px; font-size:13px;">
+                        <i class="bi bi-inbox" style="font-size:28px; display:block; margin-bottom:8px; opacity:.35;"></i>
+                        Henüz rezervasyon bulunmuyor
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

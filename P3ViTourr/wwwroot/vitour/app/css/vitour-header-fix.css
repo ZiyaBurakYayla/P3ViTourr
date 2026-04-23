@@ -1,0 +1,59 @@
+﻿/* ── VİTOUR HEADER TAŞMA FİX ── */
+/* app.css'teki sabit padding-left değerlerini ezer */
+
+.header-top {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.main-header .header-lower {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.header-lower.is-fixed {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+}
+
+.header-style1 .header-top,
+.header-style2 .header-top {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+}
+
+.header-style1 .header-lower,
+.header-style2 .header-lower {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+}
+
+/* header-lower içindeki tüm elementleri de düzelt */
+.main-header .header-lower .tf-container.full {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+}
+
+.main-header .header-lower .inner-container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.main-header .header-lower .fly-ab {
+    display: none !important;
+}
+
+/* Genel overflow engeli */
+.main-header,
+#header,
+.header-top,
+.header-lower {
+    overflow: hidden !important;
+    max-width: 100vw !important;
+}

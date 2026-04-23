@@ -1,0 +1,945 @@
+﻿@model P3ViTourr.Dtos.TourDtos.GetByIdTourDto
+@using P3ViTourr.Dtos.ReviewDtos
+@using P3ViTourr.Entities
+@using P3ViTourr.Dtos.DestinationDto
+@using Microsoft.Extensions.Localization
+@using System.Globalization
+@inject IStringLocalizer<P3ViTourr.SharedResource> L
+@{
+    var currentLang = CultureInfo.CurrentCulture.TwoLetterISOLanguageName;
+    var selectedCurrency = Context.Request.Cookies["SelectedCurrency"] ?? "TRY";
+
+    // destination ViewBag kullanılmıyor, dest kullanılıyor
+
+    decimal displayPrice = 0;
+    string currencySymbol = "$";
+
+    if (selectedCurrency == "TRY")
+    {
+        displayPrice = Model.PriceTRY ?? Model.PriceUSD ?? Model.PriceEUR ?? 0;
+        currencySymbol = "₺";
+    }
+    else if (selectedCurrency == "EUR")
+    {
+        displayPrice = Model.PriceEUR ?? Model.PriceUSD ?? Model.PriceTRY ?? 0;
+        currencySymbol = "€";
+    }
+    else
+    {
+        displayPrice = Model.PriceUSD ?? Model.PriceEUR ?? Model.PriceTRY ?? 0;
+        currencySymbol = "$";
+    }
+
+    var pageTitle = Model.Title?.ContainsKey(currentLang) == true ? Model.Title[currentLang] : L["TourDetail"].Value;
+    ViewData["Title"] = pageTitle;
+    Layout = "~/Views/Shared/_UILayout.cshtml";
+
+    var reviews = ViewBag.Reviews as List<ResultReviewByTourIdDto> ?? new List<ResultReviewByTourIdDto>();
+    var reviewCount = reviews.Count;
+
+    var validDates = Model.AvailableDates?
+        .Where(x => x.IsActive && x.StartDate > DateTime.Now && (x.Capacity - x.EnrolledCount) > 0)
+        .OrderBy(x => x.StartDate)
+        .ToList();
+
+    var dest = ViewBag.Destination as P3ViTourr.Dtos.DestinationDto.UpdateDestinationDto;
+    var fallbackImage = "/vitour/assets/images/tour-placeholder.jpg";
+
+    // Destination image — Url.Content ile resolve et
+    string finalMapImage = fallbackImage;
+    if (dest != null && !string.IsNullOrEmpty(dest.MapLocationImageUrl))
+    {
+        finalMapImage = dest.MapLocationImageUrl.StartsWith("http")
+            ? dest.MapLocationImageUrl
+            : Url.Content(dest.MapLocationImageUrl.StartsWith("~/")
+                ? dest.MapLocationImageUrl
+                : "~/" + dest.MapLocationImageUrl.TrimStart('/'));
+    }
+}
+
+<style>
+    /* ── GENEL ── */
+    .tour-single { padding: 48px 0 80px; background: #F9F7F3; }
+
+    /* ── TABS ── */
+    .custom-tour-tabs {
+        background: #fff;
+        border-radius: 14px;
+        padding: 6px;
+        box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+        border: 1px solid rgba(26,107,74,0.1);
+        gap: 4px;
+    }
+    .custom-tour-tabs .nav-link {
+        color: #6b7280;
+        font-weight: 600;
+        font-size: 13.5px;
+        border-radius: 10px;
+        padding: 10px 16px;
+        transition: all 0.25s;
+        letter-spacing: 0.2px;
+    }
+    .custom-tour-tabs .nav-link:hover { color: #1a6b4a; background: rgba(26,107,74,0.06); }
+    .custom-tour-tabs .nav-link.active {
+        background: linear-gradient(135deg, #1a6b4a, #145238) !important;
+        color: #fff !important;
+        box-shadow: 0 4px 12px rgba(26,107,74,0.35);
+    }
+
+    /* ── TAB PANELS ── */
+    .tab-panel-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 28px;
+        box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    /* ── COVER IMAGE ── */
+    .tour-cover-img {
+        width: 100%;
+        height: 420px;
+        object-fit: cover;
+        border-radius: 16px;
+        display: block;
+    }
+
+    /* ── META BADGES ── */
+    .tour-meta-bar {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 16px 0;
+        border-bottom: 1px solid rgba(0,0,0,0.07);
+        margin-bottom: 20px;
+    }
+    .tour-meta-badge {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #374151;
+        background: #F9F7F3;
+        padding: 7px 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(26,107,74,0.15);
+    }
+    .tour-meta-badge i { color: #1a6b4a; font-size: 15px; }
+
+    /* ── ACCORDION ── */
+    .custom-accordion .accordion-item {
+        border: 1px solid rgba(0,0,0,0.07);
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+    .custom-accordion .accordion-button {
+        font-weight: 600;
+        font-size: 14px;
+        background: #fff;
+        color: #1a1a2e;
+        padding: 16px 20px;
+        border-radius: 12px !important;
+    }
+    .custom-accordion .accordion-button:not(.collapsed) {
+        background: rgba(26,107,74,0.06);
+        color: #145238;
+    }
+    .custom-accordion .accordion-button:focus { box-shadow: none; }
+    .custom-accordion .accordion-button::after { filter: hue-rotate(20deg); }
+    .custom-accordion .accordion-body {
+        background: #fafaf9;
+        padding: 20px;
+        color: #4b5563;
+        line-height: 1.8;
+        font-size: 14px;
+    }
+    .day-badge {
+        background: linear-gradient(135deg, #1a6b4a, #145238);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        padding: 3px 10px;
+        border-radius: 5px;
+        margin-right: 10px;
+    }
+
+    /* ── REVIEWS ── */
+    .review-form-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 28px;
+        border: 1px solid rgba(26,107,74,0.15);
+        margin-bottom: 24px;
+    }
+    .review-card {
+        background: #fafaf9;
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid rgba(0,0,0,0.06);
+        margin-bottom: 12px;
+    }
+    .rating-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #fff;
+        border: 1px solid rgba(26,107,74,0.2);
+        color: #374151;
+        padding: 4px 10px;
+        border-radius: 6px;
+    }
+    .rating-badge i { color: #1a6b4a; }
+
+    /* ── GALLERY TAB ── */
+    .gallery-grid-detail {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+    .gallery-grid-detail .gallery-item {
+        border-radius: 10px;
+        overflow: hidden;
+        aspect-ratio: 4/3;
+        cursor: zoom-in;
+    }
+    .gallery-grid-detail .gallery-item img {
+        width: 100%; height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+        display: block;
+    }
+    .gallery-grid-detail .gallery-item:hover img { transform: scale(1.06); }
+
+    @@media (max-width: 576px) {
+        .gallery-grid-detail { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ── DESTINATION MAP ── */
+    .dest-map-wrap {
+        border-radius: 14px;
+        overflow: hidden;
+        height: 320px;
+        border: 1px solid rgba(0,0,0,0.07);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .dest-map-wrap img {
+        width: 100%; height: 100%;
+        object-fit: cover;
+        display: block;
+        cursor: zoom-in;
+        transition: transform 0.4s ease;
+    }
+    .dest-map-wrap img:hover { transform: scale(1.02); }
+
+    /* ════════════════════════════════════════════
+       ── BOOKING SIDEBAR — YENİ TASARIM ──
+    ════════════════════════════════════════════ */
+    .booking-sidebar {
+        position: sticky;
+        top: 96px;
+        z-index: 10;
+    }
+
+    .booking-card {
+        background: #fff;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.10), 0 2px 8px rgba(26,107,74,0.08);
+        border: 1px solid rgba(26,107,74,0.12);
+    }
+
+    /* Üst gold header şeridi */
+    .booking-card-header {
+        background: linear-gradient(135deg, #1a6b4a 0%, #145238 100%);
+        padding: 22px 24px 20px;
+        position: relative;
+        overflow: hidden;
+    }
+    .booking-card-header::before {
+        content: '';
+        position: absolute;
+        top: -30px; right: -30px;
+        width: 120px; height: 120px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 50%;
+    }
+    .booking-card-header::after {
+        content: '';
+        position: absolute;
+        bottom: -40px; left: -20px;
+        width: 100px; height: 100px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+    .booking-card-header .book-title {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.75);
+        margin-bottom: 6px;
+    }
+    .booking-card-header .book-price {
+        font-size: 32px;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1;
+        font-family: 'Cormorant Garamond', serif;
+    }
+    .booking-card-header .book-price-sub {
+        font-size: 12px;
+        color: rgba(255,255,255,0.6);
+        margin-top: 4px;
+    }
+
+    /* Form alanı */
+    .booking-card-body {
+        padding: 24px;
+    }
+
+    /* Form group label */
+    .book-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        color: #9ca3af;
+        margin-bottom: 6px;
+    }
+
+    /* Input / Select ortak stil */
+    .book-input,
+    .book-select {
+        width: 100%;
+        border: 1px solid rgba(0,0,0,0.1);
+        border-radius: 10px;
+        padding: 11px 14px;
+        font-size: 13.5px;
+        font-family: 'Jost', sans-serif;
+        color: #1a1a2e;
+        background: #FAFAF8;
+        transition: border-color 0.25s, box-shadow 0.25s;
+        outline: none;
+        appearance: none;
+        -webkit-appearance: none;
+    }
+    .book-input:focus,
+    .book-select:focus {
+        border-color: #1a6b4a;
+        box-shadow: 0 0 0 3px rgba(26,107,74,0.12);
+        background: #fff;
+    }
+    .book-input::placeholder { color: #b0b7c3; }
+
+    /* Select arrow */
+    .book-select-wrap {
+        position: relative;
+    }
+    .book-select-wrap::after {
+        content: '›';
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%) rotate(90deg);
+        color: #1a6b4a;
+        font-size: 18px;
+        pointer-events: none;
+        font-weight: 300;
+    }
+
+    /* Kişi sayısı sayacı */
+    .counter-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #FAFAF8;
+        border: 1px solid rgba(0,0,0,0.1);
+        border-radius: 10px;
+        padding: 6px 14px;
+    }
+    .counter-label { font-size: 13.5px; color: #374151; font-weight: 500; }
+    .counter-controls { display: flex; align-items: center; gap: 12px; }
+    .counter-btn {
+        width: 30px; height: 30px;
+        border-radius: 50%;
+        border: 1px solid rgba(26,107,74,0.3);
+        background: #fff;
+        color: #1a6b4a;
+        font-size: 18px;
+        font-weight: 300;
+        line-height: 1;
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        transition: all 0.2s;
+        user-select: none;
+    }
+    .counter-btn:hover { background: #1a6b4a; color: #fff; border-color: #1a6b4a; }
+    .counter-btn:disabled { opacity: 0.3; pointer-events: none; }
+    .counter-val {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1a1a2e;
+        min-width: 24px;
+        text-align: center;
+    }
+
+    /* Toplam fiyat satırı */
+    .book-total-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 0;
+        border-top: 1px solid rgba(0,0,0,0.07);
+        border-bottom: 1px solid rgba(0,0,0,0.07);
+        margin: 16px 0;
+    }
+    .book-total-label { font-size: 13px; color: #6b7280; font-weight: 500; }
+    .book-total-amount {
+        font-size: 24px;
+        font-weight: 700;
+        color: #145238;
+        font-family: 'Cormorant Garamond', serif;
+        line-height: 1;
+    }
+
+    /* Rezervasyon butonu */
+    .book-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #1a6b4a 0%, #145238 100%);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 4px 16px rgba(26,107,74,0.35);
+        position: relative;
+        overflow: hidden;
+    }
+    .book-btn::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(255,255,255,0);
+        transition: background 0.3s;
+    }
+    .book-btn:hover::before { background: rgba(255,255,255,0.08); }
+    .book-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,107,74,0.4); }
+    .book-btn:active { transform: translateY(0); }
+    .book-btn.disabled-btn {
+        background: #e5e7eb;
+        color: #9ca3af;
+        box-shadow: none;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    /* Garanti notu */
+    .book-guarantee {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 12px;
+        color: #9ca3af;
+        margin-top: 14px;
+    }
+    .book-guarantee i { color: #1a6b4a; }
+
+    /* Form field spacing */
+    .book-field { margin-bottom: 14px; }
+
+
+    /* ── REVIEW SLIDER ── */
+    .review-slider-wrap {
+        position: relative;
+        overflow: hidden;
+    }
+    .review-slider {
+        position: relative;
+        min-height: 220px;
+    }
+    .review-slide {
+        display: none;
+        animation: slideIn 0.35s ease;
+    }
+    .review-slide.active { display: block; }
+    @@keyframes slideIn {
+        from { opacity: 0; transform: translateX(30px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+    .review-nav-btn {
+        width: 36px; height: 36px;
+        border-radius: 50%;
+        border: 1px solid rgba(26,107,74,0.25);
+        background: #fff;
+        color: #1a6b4a;
+        font-size: 16px;
+        cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: all 0.2s;
+        line-height: 1;
+    }
+    .review-nav-btn:hover {
+        background: #1a6b4a;
+        color: #fff;
+        border-color: #1a6b4a;
+    }
+    .review-dots {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 18px;
+    }
+    .review-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: rgba(26,107,74,0.2);
+        cursor: pointer;
+        transition: all 0.25s;
+    }
+    .review-dot.active {
+        background: #1a6b4a;
+        width: 20px;
+        border-radius: 4px;
+    }
+    @@media (max-width: 991px) {
+        .booking-sidebar { position: static; }
+    }
+</style>
+
+@{
+    async Task RenderSidebar()
+    {
+        <div class="booking-sidebar">
+            <div class="booking-card">
+                <!-- Header: fiyat -->
+                <div class="booking-card-header">
+                    <p class="book-title">@L["BookThisTour"]</p>
+                    <div class="book-price">@currencySymbol<span class="display-total-header">@displayPrice.ToString("N0")</span></div>
+                    <p class="book-price-sub">@L["PerPerson"]</p>
+                </div>
+
+                <!-- Form -->
+                <div class="booking-card-body">
+                    <form action="/Booking/CreateBooking" method="post">
+                        <input type="hidden" name="TourId" value="@Model.Id" />
+                        <input type="hidden" name="TotalPrice" class="hiddenTotalPrice" value="@displayPrice" />
+                        <input type="hidden" class="basePrice" value="@displayPrice.ToString("F2", CultureInfo.InvariantCulture)" />
+
+                        <!-- Ad Soyad -->
+                        <div class="book-field">
+                            <label class="book-label">@L["FullName"]</label>
+                            <input type="text" name="CustomerName" class="book-input" placeholder="Adınız Soyadınız" required>
+                        </div>
+
+                        <!-- E-posta -->
+                        <div class="book-field">
+                            <label class="book-label">@L["EmailAddress"]</label>
+                            <input type="email" name="CustomerEmail" class="book-input" placeholder="ornek@email.com" required>
+                        </div>
+
+                        <!-- Telefon -->
+                        <div class="book-field">
+                            <label class="book-label">@L["PhoneNumber"]</label>
+                            <input type="tel" name="CustomerPhone" class="book-input" placeholder="+90 5xx xxx xx xx" required>
+                        </div>
+
+                        <!-- Tarih seçimi -->
+                        <div class="book-field">
+                            <label class="book-label">@L["SelectTourDate"]</label>
+                            <div class="book-select-wrap">
+                                <select name="SelectedDateId" id="dateSelector" required class="book-select">
+                                    <option value="">— @L["ChooseDate"] —</option>
+                                    @if (validDates != null)
+                                    {
+                                        foreach (var date in validDates)
+                                        {
+                                            var remaining = date.Capacity - date.EnrolledCount;
+                                            <option value="@date.Id" data-max="@remaining">
+                                                @date.StartDate.ToString("dd MMM") – @date.EndDate.ToString("dd MMM yyyy") (@remaining @L["Left"])
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Kişi sayısı -->
+                        <div class="book-field">
+                            <label class="book-label">@L["NumberOfPeople"]</label>
+                            <div class="counter-wrap">
+                                <span class="counter-label">@L["Guests"]</span>
+                                <div class="counter-controls">
+                                    <button type="button" class="counter-btn" id="btn-minus">−</button>
+                                    <span class="counter-val" id="counter-display">1</span>
+                                    <button type="button" class="counter-btn" id="btn-plus">+</button>
+                                    <input type="hidden" name="ParticipantCount" id="participantInput" value="1">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Toplam -->
+                        <div class="book-total-row">
+                            <span class="book-total-label">@L["Total"]</span>
+                            <span class="book-total-amount">@currencySymbol<span class="display-total">@displayPrice.ToString("N0")</span></span>
+                        </div>
+
+                        <!-- Buton -->
+                        @if (validDates != null && validDates.Any())
+                        {
+                            <button type="submit" class="book-btn">@L["CompleteReservation"] →</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="book-btn disabled-btn">@L["NoAvailableDates"]</button>
+                        }
+                    </form>
+
+                    <!-- Garanti notu -->
+                    <p class="book-guarantee">
+                        <i class="bi bi-shield-check-fill"></i>
+                        @L["SecureBookingNote"]
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<section class="tour-single">
+    <div class="tf-container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Tabs -->
+                <ul class="nav nav-pills custom-tour-tabs mb-4" id="pills-tab" role="tablist">
+                    <li class="nav-item flex-fill"><button class="nav-link w-100 active" data-bs-toggle="pill" data-bs-target="#pills-info" type="button">@L["Information"]</button></li>
+                    <li class="nav-item flex-fill"><button class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#pills-plan" type="button">@L["TourPlan"]</button></li>
+                    <li class="nav-item flex-fill"><button class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#pills-reviews" type="button">@L["Reviews"] (@reviewCount)</button></li>
+                    <li class="nav-item flex-fill"><button class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#pills-gallery" type="button">@L["Gallery"]</button></li>
+                    <li class="nav-item flex-fill"><button class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#pills-destination" type="button">@L["Destination"]</button></li>
+                </ul>
+
+                <div class="tab-content" id="pills-tabContent">
+
+                    @* ── Bilgi ── *@
+                    <div class="tab-pane fade show active" id="pills-info" role="tabpanel">
+                        @{
+                            var coverImage = (Model.ImageUrls != null && Model.ImageUrls.Any())
+                                ? Model.ImageUrls.First()
+                                : "/vitour/assets/images/tour-placeholder.jpg";
+                        }
+                        <img src="@coverImage" alt="@pageTitle" class="tour-cover-img mb-4">
+
+                        <div class="tab-panel-card">
+                            <div class="tour-meta-bar">
+                                <span class="tour-meta-badge"><i class="bi bi-clock"></i> @Model.Duration @L["Days"]</span>
+                                <span class="tour-meta-badge"><i class="bi bi-people"></i> @L["Capacity"]: @Model.Capacity</span>
+                                <span class="tour-meta-badge"><i class="bi bi-tag"></i> @currencySymbol@displayPrice.ToString("N0")</span>
+                            </div>
+
+                            <h5 style="font-weight:700; margin-bottom:12px;">@L["Description"]</h5>
+                            <p style="color:#4b5563; line-height:1.8; text-align:justify; font-size:14.5px;">
+                                @(Model.Description?.ContainsKey(currentLang) == true ? Model.Description[currentLang] : "")
+                            </p>
+
+                        </div>
+                    </div>
+
+                    @* ── Plan ── *@
+                    <div class="tab-pane fade" id="pills-plan" role="tabpanel">
+                        <div class="tab-panel-card">
+                            <h4 style="font-weight:700; margin-bottom:20px;">@L["DailyTourPlan"]</h4>
+                            @if (Model.TourPlans != null && Model.TourPlans.Any())
+                            {
+                                <div class="accordion custom-accordion" id="tourAccordion">
+                                    @for (int i = 0; i < Model.TourPlans.Count; i++)
+                                    {
+                                        var plan = Model.TourPlans[i];
+                                        <div class="accordion-item">
+                                            <h2 class="accordion-header">
+                                                <button class="accordion-button @(i != 0 ? "collapsed" : "")" type="button"
+                                                        data-bs-toggle="collapse" data-bs-target="#collapse-@i">
+                                                    <span class="day-badge">@L["Day"] @(i + 1)</span>
+                                                    @(plan.Title?.ContainsKey(currentLang) == true ? plan.Title[currentLang] : "")
+                                                </button>
+                                            </h2>
+                                            <div id="collapse-@i" class="accordion-collapse collapse @(i == 0 ? "show" : "")" data-bs-parent="#tourAccordion">
+                                                <div class="accordion-body">
+                                                    @Html.Raw(plan.Description?[currentLang])
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p style="color:#9ca3af; font-size:14px;">@L["NoPlanAvailable"]</p>
+                            }
+                        </div>
+                    </div>
+
+                    @* ── Yorumlar ── *@
+                    <div class="tab-pane fade" id="pills-reviews" role="tabpanel">
+                        <div class="review-form-card">
+                            <h5 style="font-weight:700; margin-bottom:20px;">@L["LeaveAComment"]</h5>
+                            <form action="/Review/CreateReview" method="post">
+                                <input type="hidden" name="TourId" value="@Model.Id" />
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <input type="text" name="CustomerName" class="book-input" placeholder="@L["FullName"]" required>
+                                    </div>
+                                    @foreach (var rating in new[] {
+                                        ("GuideRating", "Rehber"),
+                                        ("ComfortRating", "Konfor"),
+                                        ("LocationRating", "Lokasyon"),
+                                        ("ServiceRating", "Hizmet/Fiyat")
+                                    })
+                                    {
+                                        <div class="col-md-6">
+                                            <label class="book-label">@rating.Item2</label>
+                                            <div class="book-select-wrap">
+                                                <select name="@rating.Item1" class="book-select" required>
+                                                    @for (int s = 5; s >= 1; s--)
+                                                    {
+                                                        <option value="@s">@s @L["Stars"]</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    }
+                                    <div class="col-12">
+                                        <textarea name="Comment" class="book-input" rows="3"
+                                                  placeholder="@L["YourComment"]..." required
+                                                  style="resize:vertical; min-height:90px;"></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="book-btn" style="width:auto; padding:12px 32px;">
+                                            @L["SubmitReview"]
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="tab-panel-card">
+                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+                                <h4 style="font-weight:700; margin:0;">@L["TravelerReviews"] (@reviewCount)</h4>
+                                @if (reviews.Any())
+                                {
+                                    <div style="display:flex; gap:8px;">
+                                        <button class="review-nav-btn" id="review-prev" onclick="reviewSlide(-1)" aria-label="Önceki">&#8592;</button>
+                                        <button class="review-nav-btn" id="review-next" onclick="reviewSlide(1)" aria-label="Sonraki">&#8594;</button>
+                                    </div>
+                                }
+                            </div>
+                            @if (reviews.Any())
+                            {
+                                <div class="review-slider-wrap">
+                                    <div class="review-slider" id="review-slider">
+                                        @{ int ri = 0; }
+                                        @foreach (var r in reviews)
+                                        {
+                                            <div class="review-slide @(ri == 0 ? "active" : "")" data-index="@ri">
+                                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                                                    <div style="display:flex; align-items:center; gap:10px;">
+                                                        <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#1a6b4a,#145238); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:16px; flex-shrink:0;">
+                                                            @r.CustomerName.Substring(0,1).ToUpper()
+                                                        </div>
+                                                        <div>
+                                                            <strong style="font-size:15px; display:block;">@r.CustomerName</strong>
+                                                            <small style="color:#9ca3af;">@r.CreatedDate.ToString("dd MMM yyyy")</small>
+                                                        </div>
+                                                    </div>
+                                                    <div style="display:flex; gap:2px;">
+                                                        @for (int st = 0; st < 5; st++) { <i class="bi bi-star-fill" style="color:#1a6b4a; font-size:12px;"></i> }
+                                                    </div>
+                                                </div>
+                                                <p style="color:#4b5563; font-size:14.5px; line-height:1.75; margin-bottom:16px; font-style:italic;">"@r.Comment"</p>
+                                                @if (r.GuideRating > 0)
+                                                {
+                                                    <div style="display:flex; flex-wrap:wrap; gap:6px; padding-top:14px; border-top:1px solid rgba(0,0,0,0.06);">
+                                                        <span class="rating-badge"><i class="bi bi-person-badge"></i> Rehber: @r.GuideRating/5</span>
+                                                        <span class="rating-badge"><i class="bi bi-star"></i> Konfor: @r.ComfortRating/5</span>
+                                                        <span class="rating-badge"><i class="bi bi-geo-alt"></i> Lokasyon: @r.LocationRating/5</span>
+                                                        <span class="rating-badge"><i class="bi bi-award"></i> Hizmet: @r.ServiceRating/5</span>
+                                                    </div>
+                                                }
+                                            </div>
+                                            ri++;
+                                        }
+                                    </div>
+                                    <div class="review-dots" id="review-dots">
+                                        @for (int d = 0; d < reviews.Count; d++)
+                                        {
+                                            <span class="review-dot @(d == 0 ? "active" : "")" onclick="reviewGoTo(@d)"></span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <p style="color:#9ca3af; font-size:14px; text-align:center; padding:32px 0;">@L["NoReviewsYet"]</p>
+                            }
+                        </div>
+                    </div>
+
+                    @* ── Galeri ── *@
+                    <div class="tab-pane fade" id="pills-gallery" role="tabpanel">
+                        <div class="tab-panel-card">
+                            <h4 style="font-weight:700; margin-bottom:20px;">@L["Gallery"]</h4>
+                            <div class="gallery-grid-detail">
+                                @foreach (var img in Model.ImageUrls ?? new List<string>())
+                                {
+                                    <a class="gallery-item" href="@img" data-fancybox="detail-gallery">
+                                        <img src="@img" alt="gallery" loading="lazy">
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @* ── Destination ── *@
+                    <div class="tab-pane fade" id="pills-destination" role="tabpanel">
+                        <div class="tab-panel-card">
+                            @if (dest != null)
+                            {
+                                <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+                                    <i class="bi bi-geo-alt-fill" style="color:#1a6b4a; font-size:22px;"></i>
+                                    <h4 style="font-weight:700; margin:0;">
+                                        @(dest.City?.ContainsKey(currentLang) == true ? dest.City[currentLang] : "")
+                                        @if (dest.Country?.ContainsKey(currentLang) == true)
+                                        {
+                                            <span style="color:#6b7280; font-weight:400;">, @dest.Country[currentLang]</span>
+                                        }
+                                    </h4>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(finalMapImage))
+                                {
+                                    <div class="dest-map-wrap" style="height:420px; margin-bottom:20px;">
+                                        <img src="@finalMapImage"
+                                             alt="@(dest.City?.ContainsKey(currentLang) == true ? dest.City[currentLang] : "Destination")"
+                                             onclick="window.open('@finalMapImage', '_blank')"
+                                             onerror="this.src='/vitour/assets/images/tour-placeholder.jpg'">
+                                    </div>
+                                }
+
+                          
+                            }
+                            else
+                            {
+                                <div style="text-align:center; padding:48px 0; color:#9ca3af;">
+                                    <i class="bi bi-geo-alt" style="font-size:40px; display:block; margin-bottom:12px;"></i>
+                                    <p>@L["LocationInformationNotLoaded"]</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                @{ await RenderSidebar(); }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+<script>
+(function () {
+    const dateSelector    = document.getElementById('dateSelector');
+    const participantInput = document.getElementById('participantInput');
+    const counterDisplay  = document.getElementById('counter-display');
+    const btnMinus        = document.getElementById('btn-minus');
+    const btnPlus         = document.getElementById('btn-plus');
+    const basePrice       = parseFloat(document.querySelector('.basePrice')?.value || 0);
+    const symbol          = "@Html.Raw(currencySymbol)";
+
+    let currentCount = 1;
+    let maxCount = 1;
+
+    function updateCounter() {
+        counterDisplay.textContent = currentCount;
+        participantInput.value = currentCount;
+        btnMinus.disabled = currentCount <= 1;
+        btnPlus.disabled  = currentCount >= maxCount;
+        updatePrice();
+    }
+
+    function updatePrice() {
+        const total = basePrice * currentCount;
+        document.querySelectorAll('.display-total').forEach(el => {
+            el.textContent = total.toLocaleString('tr-TR', { minimumFractionDigits: 0 });
+        });
+        document.querySelectorAll('.display-total-header').forEach(el => {
+            el.textContent = total.toLocaleString('tr-TR', { minimumFractionDigits: 0 });
+        });
+        document.querySelectorAll('.hiddenTotalPrice').forEach(el => {
+            el.value = total.toFixed(2).replace('.', ',');
+        });
+    }
+
+    if (dateSelector) {
+        dateSelector.addEventListener('change', function () {
+            const opt = this.options[this.selectedIndex];
+            const max = parseInt(opt.getAttribute('data-max') || 1);
+            maxCount = max > 0 ? max : 1;
+            if (currentCount > maxCount) currentCount = maxCount;
+            updateCounter();
+        });
+    }
+
+    if (btnMinus) btnMinus.addEventListener('click', function () {
+        if (currentCount > 1) { currentCount--; updateCounter(); }
+    });
+    if (btnPlus) btnPlus.addEventListener('click', function () {
+        if (currentCount < maxCount) { currentCount++; updateCounter(); }
+    });
+
+    updateCounter();
+
+
+    // ── Review Slider ──
+    let reviewIndex = 0;
+    const reviewSlides = document.querySelectorAll('.review-slide');
+    const reviewDots   = document.querySelectorAll('.review-dot');
+    const totalReviews = reviewSlides.length;
+
+    function reviewGoTo(idx) {
+        if (!totalReviews) return;
+        reviewSlides[reviewIndex].classList.remove('active');
+        if (reviewDots[reviewIndex]) reviewDots[reviewIndex].classList.remove('active');
+        reviewIndex = (idx + totalReviews) % totalReviews;
+        reviewSlides[reviewIndex].classList.add('active');
+        if (reviewDots[reviewIndex]) reviewDots[reviewIndex].classList.add('active');
+        document.getElementById('review-prev').disabled = reviewIndex === 0;
+        document.getElementById('review-next').disabled = reviewIndex === totalReviews - 1;
+    }
+
+    window.reviewSlide = function(dir) { reviewGoTo(reviewIndex + dir); };
+    window.reviewGoTo  = reviewGoTo;
+
+    // İlk state
+    if (totalReviews > 0) {
+        document.getElementById('review-prev') && (document.getElementById('review-prev').disabled = true);
+    }
+
+})();
+</script>
+}

@@ -1,0 +1,512 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_TourLayout.cshtml";
+}
+<style>
+    .settings-grid {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 22px;
+        align-items: start;
+    }
+
+    /* Sol menü */
+    .settings-nav {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        box-shadow: var(--sh-sm);
+        overflow: hidden;
+        position: sticky;
+        top: 88px;
+    }
+
+    .settings-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 18px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--text-muted);
+        cursor: pointer;
+        border-bottom: 1px solid rgba(0,0,0,.04);
+        transition: background .12s, color .12s;
+        text-decoration: none;
+    }
+
+        .settings-nav-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-nav-item i {
+            font-size: 15px;
+            width: 18px;
+            text-align: center;
+        }
+
+        .settings-nav-item:hover {
+            background: var(--accent-lite);
+            color: var(--accent-dk);
+        }
+
+        .settings-nav-item.active {
+            background: var(--accent-lite);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+            .settings-nav-item.active i {
+                color: var(--accent);
+            }
+
+    /* Sağ içerik */
+    .settings-section {
+        display: none;
+    }
+
+        .settings-section.active {
+            display: block;
+            animation: fadeUp .3s ease;
+        }
+
+    .settings-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        box-shadow: var(--sh-sm);
+        margin-bottom: 18px;
+        overflow: hidden;
+    }
+
+    .settings-card-header {
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .settings-card-header h5 {
+            font-family: 'Instrument Serif', serif;
+            font-size: 17px;
+            margin: 0;
+            color: var(--navy);
+        }
+
+        .settings-card-header i {
+            color: var(--accent);
+            font-size: 16px;
+        }
+
+    .settings-card-body {
+        padding: 22px;
+    }
+
+    /* Tema renk seçici */
+    .theme-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 12px;
+    }
+
+    .theme-option {
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color .18s, transform .18s;
+        position: relative;
+    }
+
+        .theme-option:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+        }
+
+        .theme-option.selected {
+            border-color: var(--accent);
+        }
+
+            .theme-option.selected::after {
+                content: '\F26E';
+                font-family: 'bootstrap-icons';
+                position: absolute;
+                top: 6px;
+                right: 8px;
+                color: var(--accent);
+                font-size: 14px;
+            }
+
+    .theme-swatch {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        margin: 0 auto 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 20px;
+        box-shadow: 0 3px 10px rgba(0,0,0,.15);
+    }
+
+    .theme-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    .theme-desc {
+        font-size: 10.5px;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    /* Toggle switch */
+    .setting-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 0;
+        border-bottom: 1px solid rgba(0,0,0,.05);
+    }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+    .setting-info label {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--navy);
+        display: block;
+    }
+
+    .setting-info span {
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    .toggle-switch {
+        position: relative;
+        width: 44px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .toggle-track {
+        position: absolute;
+        inset: 0;
+        background: #e2e8f0;
+        border-radius: 24px;
+        cursor: pointer;
+        transition: background .2s;
+    }
+
+        .toggle-track::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            top: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform .2s;
+            box-shadow: 0 1px 4px rgba(0,0,0,.2);
+        }
+
+    .toggle-switch input:checked + .toggle-track {
+        background: var(--accent);
+    }
+
+        .toggle-switch input:checked + .toggle-track::before {
+            transform: translateX(20px);
+        }
+
+    /* Save button area */
+    .settings-save-bar {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: var(--sh-sm);
+    }
+
+    @@media (max-width: 768px) {
+        .settings-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .settings-nav {
+            position: static;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">Ayarlar</h1>
+    <p style="color:var(--text-muted); font-size:13.5px; margin:0;">Genel uygulama ayarlarını yönetin</p>
+</div>
+
+<div class="settings-grid">
+    <!-- Sol nav -->
+    <div class="settings-nav">
+        <a class="settings-nav-item active" onclick="showSection('appearance')" href="#">
+            <i class="bi bi-palette-fill"></i> Görünüm
+        </a>
+        <a class="settings-nav-item" onclick="showSection('general')" href="#">
+            <i class="bi bi-sliders"></i> Genel
+        </a>
+        <a class="settings-nav-item" onclick="showSection('notifications')" href="#">
+            <i class="bi bi-bell-fill"></i> Bildirimler
+        </a>
+    </div>
+
+    <!-- Sağ içerik -->
+    <div>
+        <!-- GÖRÜNÜM -->
+        <div class="settings-section active" id="section-appearance">
+            <div class="settings-card">
+                <div class="settings-card-header">
+                    <i class="bi bi-palette-fill"></i>
+                    <h5>Tema Rengi</h5>
+                </div>
+                <div class="settings-card-body">
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">
+                        Admin panel için renk temasını seçin. Tüm bileşenler seçilen temaya göre güncellenir.
+                    </p>
+                    <div class="theme-grid">
+                        <div class="theme-option selected" onclick="applyTheme('green', this)">
+                            <div class="theme-swatch" style="background:linear-gradient(135deg,#1a6b4a,#145238);">
+                                <i class="bi bi-tree-fill"></i>
+                            </div>
+                            <div class="theme-name">Yeşil</div>
+                            <div class="theme-desc">Varsayılan</div>
+                        </div>
+                        <div class="theme-option" onclick="applyTheme('blue', this)">
+                            <div class="theme-swatch" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);">
+                                <i class="bi bi-water"></i>
+                            </div>
+                            <div class="theme-name">Mavi</div>
+                            <div class="theme-desc">Klasik</div>
+                        </div>
+                        <div class="theme-option" onclick="applyTheme('purple', this)">
+                            <div class="theme-swatch" style="background:linear-gradient(135deg,#7c3aed,#5b21b6);">
+                                <i class="bi bi-gem"></i>
+                            </div>
+                            <div class="theme-name">Mor</div>
+                            <div class="theme-desc">Premium</div>
+                        </div>
+                        <div class="theme-option" onclick="applyTheme('orange', this)">
+                            <div class="theme-swatch" style="background:linear-gradient(135deg,#ea580c,#c2410c);">
+                                <i class="bi bi-sun-fill"></i>
+                            </div>
+                            <div class="theme-name">Turuncu</div>
+                            <div class="theme-desc">Enerjik</div>
+                        </div>
+                        <div class="theme-option" onclick="applyTheme('navy', this)">
+                            <div class="theme-swatch" style="background:linear-gradient(135deg,#0f172a,#1e293b);">
+                                <i class="bi bi-moon-stars-fill"></i>
+                            </div>
+                            <div class="theme-name">Lacivert</div>
+                            <div class="theme-desc">Koyu</div>
+                        </div>
+                        <div class="theme-option" onclick="applyTheme('rose', this)">
+                            <div class="theme-swatch" style="background:linear-gradient(135deg,#e11d48,#be123c);">
+                                <i class="bi bi-heart-fill"></i>
+                            </div>
+                            <div class="theme-name">Kırmızı</div>
+                            <div class="theme-desc">Güçlü</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:20px; padding:14px 16px; background:var(--surface); border-radius:10px; border:1px solid var(--border);">
+                        <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.6px; margin-bottom:10px;">Canlı Önizleme</div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button class="btn-primary-admin" id="preview-btn"><i class="bi bi-plus-lg"></i> Örnek Buton</button>
+                            <span class="badge-status badge-active">Aktif</span>
+                            <span class="badge-status badge-pending">Bekliyor</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-save-bar">
+                <span style="font-size:13px; color:var(--text-muted);">Değişiklikler tarayıcıda kaydedilir.</span>
+                <button class="btn-primary-admin" onclick="saveTheme()">
+                    <i class="bi bi-check-lg"></i> Kaydet
+                </button>
+            </div>
+        </div>
+
+        <!-- GENEL -->
+        <div class="settings-section" id="section-general">
+            <div class="settings-card">
+                <div class="settings-card-header">
+                    <i class="bi bi-sliders"></i>
+                    <h5>Genel Ayarlar</h5>
+                </div>
+                <div class="settings-card-body">
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <label>Sidebar Başlangıç Durumu</label>
+                            <span>Sayfa açıldığında sidebar kapalı başlasın</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggle-collapsed" onchange="toggleCollapsed(this)">
+                            <span class="toggle-track"></span>
+                        </label>
+                    </div>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <label>Tablo Satır Animasyonu</label>
+                            <span>Sayfa yüklenirken satırlar animate edilsin</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggle-anim" checked onchange="toggleAnim(this)">
+                            <span class="toggle-track"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-save-bar">
+                <span style="font-size:13px; color:var(--text-muted);">Değişiklikler tarayıcıda kaydedilir.</span>
+                <button class="btn-primary-admin" onclick="saveGeneral()">
+                    <i class="bi bi-check-lg"></i> Kaydet
+                </button>
+            </div>
+        </div>
+
+        <!-- BİLDİRİMLER -->
+        <div class="settings-section" id="section-notifications">
+            <div class="settings-card">
+                <div class="settings-card-header">
+                    <i class="bi bi-bell-fill"></i>
+                    <h5>Bildirim Ayarları</h5>
+                </div>
+                <div class="settings-card-body">
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <label>Yeni Rezervasyon Bildirimi</label>
+                            <span>Her yeni rezervasyonda bildirim göster</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="toggle-track"></span>
+                        </label>
+                    </div>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <label>Yeni Yorum Bildirimi</label>
+                            <span>Yeni yorum geldiğinde bildirim göster</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="toggle-track"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-save-bar">
+                <span style="font-size:13px; color:var(--text-muted);">Değişiklikler tarayıcıda kaydedilir.</span>
+                <button class="btn-primary-admin" onclick="showToast('Bildirim ayarları kaydedildi.')">
+                    <i class="bi bi-check-lg"></i> Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="settings-toast" style="position:fixed; bottom:24px; right:24px; background:var(--navy); color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:500; display:none; align-items:center; gap:10px; box-shadow:var(--sh-lg); z-index:9999; animation:fadeUp .3s ease;">
+    <i class="bi bi-check-circle-fill" style="color:#4ade80;"></i>
+    <span id="toast-msg"></span>
+</div>
+
+@section Scripts {
+    <script>
+        const themes = {
+            green:  { accent: '#1a6b4a', accentDk: '#145238', accentLite: 'rgba(26,107,74,.12)' },
+            blue:   { accent: '#2563eb', accentDk: '#1d4ed8', accentLite: 'rgba(37,99,235,.12)' },
+            purple: { accent: '#7c3aed', accentDk: '#5b21b6', accentLite: 'rgba(124,58,237,.12)' },
+            orange: { accent: '#ea580c', accentDk: '#c2410c', accentLite: 'rgba(234,88,12,.12)' },
+            navy:   { accent: '#334155', accentDk: '#1e293b', accentLite: 'rgba(51,65,85,.12)' },
+            rose:   { accent: '#e11d48', accentDk: '#be123c', accentLite: 'rgba(225,29,72,.12)' },
+        };
+
+        let currentTheme = localStorage.getItem('admin-theme') || 'green';
+
+        function applyTheme(name, el) {
+            const t = themes[name];
+            if (!t) return;
+            document.documentElement.style.setProperty('--accent',      t.accent);
+            document.documentElement.style.setProperty('--accent-dk',   t.accentDk);
+            document.documentElement.style.setProperty('--accent-lite', t.accentLite);
+            currentTheme = name;
+
+            // Selected state
+            document.querySelectorAll('.theme-option').forEach(o => o.classList.remove('selected'));
+            if (el) el.classList.add('selected');
+        }
+
+        function saveTheme() {
+            localStorage.setItem('admin-theme', currentTheme);
+            showToast('Tema kaydedildi: ' + currentTheme);
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.settings-nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('section-' + id)?.classList.add('active');
+            event.currentTarget.classList.add('active');
+            return false;
+        }
+
+        function toggleCollapsed(el) {
+            localStorage.setItem('sidebar-collapsed', el.checked);
+        }
+        function toggleAnim(el) {
+            localStorage.setItem('row-anim', el.checked);
+        }
+        function saveGeneral() {
+            showToast('Genel ayarlar kaydedildi.');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('settings-toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.style.display = 'flex';
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+        }
+
+        // Sayfa yüklenince kayıtlı temayı uygula
+        (function() {
+            const saved = localStorage.getItem('admin-theme') || 'green';
+            const opt = document.querySelector(`.theme-option[onclick*="${saved}"]`);
+            applyTheme(saved, opt);
+
+            // Toggle states
+            const collapsed = localStorage.getItem('sidebar-collapsed') === 'true';
+            const animEl = document.getElementById('toggle-collapsed');
+            if (animEl) animEl.checked = collapsed;
+        })();
+    </script>
+}
+
+

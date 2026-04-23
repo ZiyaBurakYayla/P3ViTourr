@@ -1,0 +1,415 @@
+﻿@model P3ViTourr.Dtos.TourDtos.GetByIdTourDto
+@{
+    ViewData["Title"] = "Tur Tarihleri";
+    Layout = "~/Views/Shared/_TourLayout.cshtml";
+    var currentLang = System.Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName;
+    var title = Model.Title?.ContainsKey(currentLang) == true ? Model.Title[currentLang] : "Bilinmeyen Tur";
+    var now = DateTime.Now;
+
+    var upcoming = Model.AvailableDates?.Where(x => x.StartDate >= now).OrderBy(x => x.StartDate).ToList() ?? new();
+    var past = Model.AvailableDates?.Where(x => x.StartDate < now).OrderByDescending(x => x.StartDate).ToList() ?? new();
+    var allDates = upcoming.Concat(past).ToList();
+
+    int totalCap = allDates.Sum(x => x.Capacity);
+    int totalEnrolled = allDates.Sum(x => x.EnrolledCount);
+}
+
+@section Styles {
+    <style>
+        /* ── HEADER ── */
+        .dates-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .dates-header-left .eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .dates-header-left .page-title {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #fff;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            box-shadow: var(--shadow-sm);
+            transition: background .15s, color .15s;
+        }
+
+            .btn-back:hover {
+                background: var(--surface);
+                color: var(--navy);
+            }
+
+        /* ── STATS ── */
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px;
+            box-shadow: var(--shadow-sm);
+            font-size: 13px;
+        }
+
+            .stat-pill i {
+                font-size: 15px;
+                color: var(--accent);
+            }
+
+            .stat-pill .val {
+                font-weight: 700;
+                color: var(--navy);
+            }
+
+            .stat-pill .lbl {
+                color: var(--text-muted);
+            }
+
+        /* ── CARD ── */
+        .list-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        /* ── TABLE ── */
+        .table-custom {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .table-custom thead th {
+                background: var(--surface);
+                padding: 13px 18px;
+                font-size: 11px;
+                font-weight: 700;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                border-bottom: 1px solid var(--border);
+                text-align: left;
+                white-space: nowrap;
+            }
+
+            .table-custom tbody tr {
+                border-bottom: 1px solid rgba(0,0,0,.05);
+                transition: background .12s;
+                animation: rowSlide .35s ease both;
+            }
+
+                .table-custom tbody tr:last-child {
+                    border-bottom: none;
+                }
+
+                .table-custom tbody tr:hover {
+                    background: rgba(26,107,74,.025);
+                }
+
+                .table-custom tbody tr.past-row {
+                    opacity: .55;
+                    background: #fafafa;
+                }
+
+                    .table-custom tbody tr.past-row:hover {
+                        background: rgba(0,0,0,.03);
+                    }
+
+        @@keyframes rowSlide {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .table-custom tbody td {
+            padding: 13px 18px;
+            font-size: 13.5px;
+            color: var(--navy);
+            vertical-align: middle;
+        }
+
+        /* Date cell */
+        .date-main {
+            font-weight: 600;
+            color: var(--navy);
+            font-size: 13.5px;
+        }
+
+        .date-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Capacity bar */
+        .cap-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cap-bar-track {
+            width: 64px;
+            height: 5px;
+            background: var(--surface);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .cap-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--accent), #2d9966);
+            transition: width .4s ease;
+        }
+
+            .cap-bar-fill.full {
+                background: #ef4444;
+            }
+
+        .cap-numbers {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--navy);
+            white-space: nowrap;
+        }
+
+            .cap-numbers span {
+                color: var(--text-muted);
+                font-weight: 400;
+                font-size: 12px;
+            }
+
+        /* Status */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+            .status-badge::before {
+                content: '';
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: currentColor;
+            }
+
+        .badge-active {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-passive {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .badge-past {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        /* Action button */
+        .btn-detail {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background .15s, transform .15s;
+        }
+
+            .btn-detail:hover {
+                background: #bae6fd;
+                color: #0369a1;
+                transform: translateY(-1px);
+            }
+
+        /* Empty */
+        .empty-state {
+            text-align: center;
+            padding: 64px 24px;
+            color: var(--text-muted);
+        }
+
+            .empty-state i {
+                font-size: 48px;
+                display: block;
+                margin-bottom: 14px;
+                opacity: .3;
+            }
+
+            .empty-state h4 {
+                font-size: 20px;
+                color: var(--navy);
+                margin-bottom: 6px;
+            }
+    </style>
+}
+
+<!-- Header -->
+<div class="dates-header">
+    <div class="dates-header-left">
+        <p class="eyebrow">Tur Yönetimi</p>
+        <h1 class="page-title">@title — Tarihleri</h1>
+    </div>
+    <a href="/AdminTour/Index" class="btn-back">
+        <i class="bi bi-arrow-left"></i> Listeye Dön
+    </a>
+</div>
+
+<!-- Stats -->
+<div class="stats-bar">
+    <div class="stat-pill">
+        <i class="bi bi-calendar-range-fill"></i>
+        <span class="val">@allDates.Count</span>
+        <span class="lbl">Toplam Tarih</span>
+    </div>
+    <div class="stat-pill">
+        <i class="bi bi-calendar-check-fill" style="color:#10b981;"></i>
+        <span class="val">@upcoming.Count</span>
+        <span class="lbl">Yaklaşan</span>
+    </div>
+    <div class="stat-pill">
+        <i class="bi bi-people-fill"></i>
+        <span class="val">@totalEnrolled / @totalCap</span>
+        <span class="lbl">Kayıtlı / Kapasite</span>
+    </div>
+</div>
+
+<!-- Tablo -->
+<div class="list-card">
+    @if (allDates.Any())
+    {
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Başlangıç</th>
+                        <th>Bitiş</th>
+                        <th>Kapasite</th>
+                        <th>Boş Yer</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var date in allDates)
+                    {
+                        var isPast = date.StartDate < now;
+                        var enrolled = date.EnrolledCount;
+                        var capacity = date.Capacity;
+                        var free = capacity - enrolled;
+                        var fillPct = capacity > 0 ? (int)((enrolled / (double)capacity) * 100) : 0;
+                        var isFull = free <= 0;
+
+                        <tr class="@(isPast ? "past-row" : "")">
+                            <td>
+                                <div class="date-main">@date.StartDate.ToString("dd MMM yyyy")</div>
+                                @if (isPast)
+                                {
+                                    <div class="date-sub">Geçmiş tarih</div>
+                                }
+                            </td>
+                            <td>
+                                <div class="date-main">@date.EndDate.ToString("dd MMM yyyy")</div>
+                            </td>
+                            <td>
+                                <div class="cap-wrap">
+                                    <div>
+                                        <div class="cap-numbers">@enrolled <span>/ @capacity</span></div>
+                                        <div class="cap-bar-track" style="margin-top:4px;">
+                                            <div class="cap-bar-fill @(isFull ? "full" : "")"
+                                                 style="width:@fillPct%;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span style="font-weight:700; color:@(isFull ? "#ef4444" : "var(--accent-dk)");">
+                                    @free kişi
+                                </span>
+                            </td>
+                            <td>
+                                @if (isPast)
+                                {
+                                    <span class="status-badge badge-past">Geçmiş</span>
+                                }
+                                else if (date.IsActive)
+                                {
+                                    <span class="status-badge badge-active">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge badge-passive">Pasif</span>
+                                }
+                            </td>
+                            <td>
+                                <a href="/AdminTour/TourDateDetails?tourId=@Model.Id&dateId=@date.Id"
+                                   class="btn-detail">
+                                    <i class="bi bi-eye-fill"></i> Detay
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="bi bi-calendar-x"></i>
+            <h4>Tarih Bulunamadı</h4>
+            <p style="font-size:13.5px;">Bu tura ait açılmış bir tarih bulunmamaktadır.</p>
+        </div>
+    }
+</div>

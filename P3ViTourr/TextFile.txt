@@ -1,0 +1,10 @@
+﻿para birimleri ayarlanacak --
+rezervasyonların onaylanma durumu onaylanınca mail atılacak  --
+rezervasyonların iptal edilme durumu iptal edilince mail atılacak--
+rezervasyon onaylanınca kapasıteden dusecek--
+turların suresı dolunca rezervasyon yapılamayacak --
+turlar tek sefer mı yoksa sureklı bellı tarıh aralıklarında mı olacak--
+aralaklıklar ayarlanabılecek --
+admin tarafında turlara tıklanınca sayfa acılacak --
+o sayfada tarihlerde yapılmıs turlar listelenecek --
+listelenen turlara tıklayınca o turun hasılatı katılan katılımcılar ve rezervasyon durumları gosterılcek --

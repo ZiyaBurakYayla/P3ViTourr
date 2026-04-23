@@ -1,0 +1,295 @@
+﻿@model List<P3ViTourr.Dtos.BookingDtos.ResultBookingDto>
+@{
+    ViewData["Title"] = "Tarih Detayları";
+    Layout = "~/Views/Shared/_TourLayout.cshtml";
+    var currentTourId = ViewBag.TourId?.ToString() ?? Context.Request.Query["tourId"].ToString() ?? ViewContext.RouteData.Values["tourId"]?.ToString();
+    var currentDateId = ViewBag.DateId?.ToString() ?? Context.Request.Query["dateId"].ToString() ?? ViewContext.RouteData.Values["dateId"]?.ToString();
+}
+
+@section Styles {
+    <style>
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .page-subtitle {
+            margin: 0;
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .btn-back {
+            background: #fff;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .summary-title {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .summary-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+        .value-success {
+            color: #10b981;
+        }
+
+        .list-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .table-custom {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .table-custom th {
+                background: #f8fafc;
+                padding: 16px;
+                font-size: 13px;
+                font-weight: 600;
+                color: #64748b;
+                text-align: left;
+                border-bottom: 1px solid #e2e8f0;
+            }
+
+            .table-custom td {
+                padding: 16px;
+                font-size: 14px;
+                color: #334155;
+                border-bottom: 1px solid #e2e8f0;
+                vertical-align: middle;
+            }
+
+        .tour-badge {
+            font-size: 11px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .badge-confirmed {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .badge-cancelled {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .btn-action-detail {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .btn-action-approve {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .btn-action-cancel {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+    </style>
+}
+
+<div class="section-header">
+    <div>
+        <h1 class="page-title">@(ViewBag.TourName)</h1>
+        <p class="page-subtitle">@ViewBag.DateRange Tarihli Tur</p>
+    </div>
+    <div class="d-flex gap-2">
+        <div class="dropdown">
+            <button class="btn-back dropdown-toggle" type="button" id="excelExportMenu" data-bs-toggle="dropdown" aria-expanded="false" style="background: #16a34a; color: #fff; border-color: #16a34a; cursor: pointer;">
+                <i class="bi bi-file-earmark-excel me-1"></i> Rapor İndir (Excel)
+            </button>
+            <ul class="dropdown-menu shadow-sm" aria-labelledby="excelExportMenu">
+                <li>
+                    <a class="dropdown-item fw-medium" href="/AdminTour/ExportExcel?tourId=@currentTourId&dateId=@currentDateId&status=all">
+                        <i class="bi bi-list-ul me-2 text-secondary"></i>Tüm Listeyi İndir
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item fw-medium" href="/AdminTour/ExportExcel?tourId=@currentTourId&dateId=@currentDateId&status=confirmed">
+                        <i class="bi bi-check-circle me-2 text-success"></i>Sadece Onaylananlar
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <a href="/AdminTour/TourDates/@currentTourId" class="btn-back">Tarihlere Dön</a>
+    </div>
+</div>
+
+<div class="summary-cards">
+    <div class="summary-card">
+        <div class="summary-title">Onaylanan Hasılat</div>
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 12px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding-bottom: 4px;">
+                <span style="font-weight: 600; color: #64748b; font-size: 14px;">TRY</span>
+                <span class="summary-value value-success" style="font-size: 18px;">@ViewBag.TotalRevenueTRY.ToString("N2") ₺</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding-bottom: 4px;">
+                <span style="font-weight: 600; color: #64748b; font-size: 14px;">USD</span>
+                <span class="summary-value value-success" style="font-size: 18px;">@ViewBag.TotalRevenueUSD.ToString("N2") $</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-weight: 600; color: #64748b; font-size: 14px;">EUR</span>
+                <span class="summary-value value-success" style="font-size: 18px;">@ViewBag.TotalRevenueEUR.ToString("N2") €</span>
+            </div>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="summary-title">Onaylanan Katılımcı Sayısı</div>
+        <p class="summary-value">@ViewBag.TotalParticipants Kişi</p>
+    </div>
+    <div class="summary-card">
+        <div class="summary-title">Toplam Başvuru İşlemi</div>
+        <p class="summary-value">@Model.Count</p>
+    </div>
+</div>
+
+<div class="list-card">
+    @if (Model != null && Model.Count > 0)
+    {
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Müşteri</th>
+                    <th>İletişim</th>
+                    <th>Kişi Sayısı</th>
+                    <th>Tutar</th>
+                    <th>Kayıt Tarihi</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@item.CustomerName</td>
+                        <td>@item.CustomerPhone<br><small class="text-muted">@item.CustomerEmail</small></td>
+                        <td>@item.ParticipantCount Kişi</td>
+                        <td>
+                            @{
+                                decimal uPrice = item.ParticipantCount > 0 ? item.TotalPrice / item.ParticipantCount : item.TotalPrice;
+                                string curSymbol = "₺";
+                                var tr = ViewBag.Tour as P3ViTourr.Dtos.TourDtos.GetByIdTourDto;
+                                if (tr != null)
+                                {
+                                    if (tr.PriceUSD != null && uPrice == tr.PriceUSD) curSymbol = "$";
+                                    else if (tr.PriceEUR != null && uPrice == tr.PriceEUR) curSymbol = "€";
+                                }
+                            }
+                            <span style="font-weight: 600;">@curSymbol@item.TotalPrice.ToString("N2")</span>
+                        </td>
+                        <td>@item.BookingDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            @if (item.BookingStatus == "Confirmed" || item.BookingStatus == "Onaylandı")
+                            {
+                                <span class="tour-badge badge-confirmed">Onaylandı</span>
+                            }
+                            else if (item.BookingStatus == "Cancelled" || item.BookingStatus == "İptal Edildi")
+                            {
+                                <span class="tour-badge badge-cancelled">İptal Edildi</span>
+                            }
+                            else
+                            {
+                                <span class="tour-badge badge-pending">Bekliyor</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                <a href="/AdminBooking/BookingDetail/@item.Id" class="btn-action btn-action-detail">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                @if (item.BookingStatus != "Confirmed" && item.BookingStatus != "Onaylandı" && item.BookingStatus != "Cancelled" && item.BookingStatus != "İptal Edildi")
+                                {
+                                    <a href="/AdminBooking/ApproveBooking/@item.Id" class="btn-action btn-action-approve">
+                                        <i class="bi bi-check-lg"></i>
+                                    </a>
+                                }
+                                @if (item.BookingStatus != "Cancelled" && item.BookingStatus != "İptal Edildi")
+                                {
+                                    <a href="/AdminBooking/CancelBooking/@item.Id" class="btn-action btn-action-cancel" onclick="return confirm('Emin misiniz?');">
+                                        <i class="bi bi-x-lg"></i>
+                                    </a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="p-5 text-center text-muted">Bu tarihte yapılmış herhangi bir rezervasyon bulunamadı.</div>
+    }
+</div>

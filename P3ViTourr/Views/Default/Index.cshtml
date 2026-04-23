@@ -1,0 +1,222 @@
+﻿@using Microsoft.AspNetCore.Localization
+@using Microsoft.Extensions.Localization
+@using System.Globalization
+@inject IStringLocalizer<P3ViTourr.SharedResource> L
+@model List<P3ViTourr.Dtos.TourDtos.ResultTourDto>
+@{
+    ViewData["Title"] = L["Tours"];
+    Layout = "~/Views/Shared/_UILayout.cshtml";
+    var currentLang = CultureInfo.CurrentCulture.TwoLetterISOLanguageName;
+    var selectedCurrency = Context.Request.Cookies["SelectedCurrency"] ?? "TRY";
+
+    int currentPage = ViewBag.CurrentPage != null ? (int)ViewBag.CurrentPage : 1;
+    int totalPages = ViewBag.TotalPages != null ? (int)ViewBag.TotalPages : 1;
+    int totalCount = ViewBag.TotalCount != null ? (int)ViewBag.TotalCount : (Model?.Count ?? 0);
+
+    string searchQuery = ViewBag.SearchQuery as string ?? "";
+    string category = ViewBag.Category as string ?? "";
+    string destinationId = ViewBag.DestinationId as string ?? "";
+    string duration = ViewBag.Duration as string ?? "";
+    string maxPrice = ViewBag.MaxPrice != null ? ViewBag.MaxPrice.ToString() : "";
+    string filter = ViewBag.Filter as string ?? "";
+    string PageUrl(int p)
+    {
+        var qs = new System.Collections.Generic.List<string>();
+        qs.Add($"page={p}");
+        if (!string.IsNullOrWhiteSpace(searchQuery)) qs.Add($"searchQuery={Uri.EscapeDataString(searchQuery)}");
+        if (!string.IsNullOrWhiteSpace(category)) qs.Add($"category={Uri.EscapeDataString(category)}");
+        if (!string.IsNullOrWhiteSpace(destinationId)) qs.Add($"destinationId={Uri.EscapeDataString(destinationId)}");
+        if (!string.IsNullOrWhiteSpace(duration)) qs.Add($"duration={Uri.EscapeDataString(duration)}");
+        if (!string.IsNullOrWhiteSpace(maxPrice)) qs.Add($"maxPrice={Uri.EscapeDataString(maxPrice)}");
+        if (!string.IsNullOrWhiteSpace(filter)) qs.Add($"filter={Uri.EscapeDataString(filter)}");
+        return "/Default/Index?" + string.Join("&", qs);
+    }
+}
+
+@await Component.InvokeAsync("_TourBreadCrumdComponentPartial")
+@await Component.InvokeAsync("_TourWidgetSelectComponentPartial")
+
+<section id="tours-section" class="archieve-tour" style="padding-top: 0px; margin-top: -40px;">
+    <div class="tf-container">
+        <div class="listing-list-car-wrap listing-list-car-wrap-grid3">
+
+            <form action="/" class="tf-my-listing mb-37">
+                <div class="row align-center">
+                    <div class="col-sm-5">
+                        <p class="showing">@L["Showing"] <span class="text-main">@totalCount</span> @L["ToursFound"]</p>
+                    </div>
+                    <div class="col-sm-7 flex-six group-bar-wrap">
+                        <div class="listing-all-wrap">
+                            <div class="flex-three">
+                                <div class="group-select-recently">
+                                    <div class="nice-select" tabindex="0">
+                                        <i class="icon-Vector6"></i><span class="current">@L["PriceLbl"]</span>
+                                        <ul class="list">
+                                            <li data-value="" class="option selected focus">@L["PriceLbl"]</li>
+                                            <li data-value="new" class="option">@L["NewestFirst"]</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="toolbar-list">
+                                    <div class="form-group">
+                                        <a class="btn-display-listing-grid active"><i class="icon-list"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <div class="listing-list-car-grid mb-60">
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        var title = item.Title != null && item.Title.ContainsKey(currentLang)
+                        ? item.Title[currentLang] : "Tour";
+                        var validDates = item.AvailableDates?
+                        .Where(x => x.StartDate > DateTime.Now)
+                        .OrderBy(x => x.StartDate)
+                        .ToList();
+
+                        decimal? displayPrice = 0;
+                        string symbol = "$";
+                        if (selectedCurrency == "TRY")
+                        {
+                            displayPrice = item.PriceTRY ?? item.PriceUSD ?? item.PriceEUR ?? 0;
+                            symbol = "₺";
+                        }
+                        else if (selectedCurrency == "EUR")
+                        {
+                            displayPrice = item.PriceEUR ?? item.PriceUSD ?? item.PriceTRY ?? 0;
+                            symbol = "€";
+                        }
+                        else
+                        {
+                            displayPrice = item.PriceUSD ?? item.PriceEUR ?? item.PriceTRY ?? 0;
+                            symbol = "$";
+                        }
+
+                        <div class="tour-listing box-sd">
+                            <a href="/Default/TourDetails/@item.Id" class="tour-listing-image">
+                                <div class="badge-top flex-two">
+                                    <span class="feature">@L["Featured"]</span>
+                                </div>
+                                <img src="@(item.ImageUrls != null && item.ImageUrls.Any() ? item.ImageUrls.FirstOrDefault() : "/vitour/assets/images/tour-default.jpg")"
+                                     alt="@title" style="height: 240px; object-fit: cover;">
+                            </a>
+
+                            <div class="tour-listing-content">
+                                <span class="map"><i class="icon-Vector4"></i>@L["PopularRoute"]</span>
+                                <h3 class="title-tour-list">
+                                    <a href="/Default/TourDetails/@item.Id">@title</a>
+                                </h3>
+
+                                <div class="review mb-2">
+                                    @for (int s = 0; s < 5; s++)
+                                    {
+                                        <i class="icon-Star"></i>
+                                    }
+                                    <span>(@L["SeeReviews"])</span>
+                                </div>
+
+                                <div class="tour-dates-snippet mb-3">
+                                    <h6 class="text-muted small fw-bold mb-1">
+                                        <i class="bi bi-calendar3 me-1"></i> @L["AvailableDates"]:
+                                    </h6>
+                                    @if (validDates != null && validDates.Any())
+                                    {
+                                        <div class="d-flex flex-wrap gap-1">
+                                            @foreach (var date in validDates.Take(2))
+                                            {
+                                                <span class="badge border text-dark fw-normal"
+                                                      style="font-size: 11px; background: #f8f9fa;">
+                                                    @date.StartDate.ToString("dd MMM")
+                                                </span>
+                                            }
+                                            @if (validDates.Count > 2)
+                                            {
+                                                <span class="badge border text-primary fw-normal"
+                                                      style="font-size: 11px; background: #f0f7ff;">
+                                                    +@(validDates.Count - 2)
+                                                </span>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger small">@L["NoAvailableDates"]</span>
+                                    }
+                                </div>
+
+                                <div class="icon-box flex-three">
+                                    <div class="icons flex-three">
+                                        <i class="icon-time-left"></i>
+                                        <span>@item.Duration @L["Days"]</span>
+                                    </div>
+                                    <div class="icons flex-three">
+                                        <i class="icon-user"></i>
+                                        <span class="ms-1">@L["Capacity"]: @item.Capacity</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex-two border-top pt-3 mt-3">
+                                    <div class="price-box flex-three">
+                                        <p>@L["PriceLbl"] <span class="price-sale">@symbol@displayPrice?.ToString("N0")</span></p>
+                                    </div>
+                                    <a href="/Default/TourDetails/@item.Id"
+                                       class="btn btn-sm"
+                                       style="background-color: var(--primary); color: white; border-radius: 8px;">
+                                        @L["Examine"]
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-warning text-center w-100" role="alert">
+                        Aradığınız kriterlere uygun tur bulunamadı.
+                    </div>
+                }
+            </div>
+
+            @if (totalPages > 1)
+            {
+                <div class="row">
+                    <div class="col-md-12">
+                        <ul class="tf-pagination flex-five mt-20">
+                            @if (currentPage > 1)
+                            {
+                                <li>
+                                    <a class="pages-link" href="@PageUrl(currentPage - 1)">
+                                        <i class="icon-29"></i>
+                                    </a>
+                                </li>
+                            }
+                            @for (int i = 1; i <= totalPages; i++)
+                            {
+                                <li class="pages-item @(i == currentPage ? "active" : "")"
+                                    @(i == currentPage ? "aria-current=page" : "")>
+                                    <a class="pages-link" href="@PageUrl(i)">@i</a>
+                                </li>
+                            }
+                            @if (currentPage < totalPages)
+                            {
+                                <li>
+                                    <a class="pages-link" href="@PageUrl(currentPage + 1)">
+                                        <i class="icon--1"></i>
+                                    </a>
+                                </li>
+                            }
+
+                        </ul>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</section>

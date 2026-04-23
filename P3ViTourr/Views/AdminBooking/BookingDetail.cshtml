@@ -1,0 +1,414 @@
+﻿@model P3ViTourr.Dtos.BookingDtos.GetByIdBookingDto
+@using P3ViTourr.Dtos.TourDtos
+@{
+    ViewData["Title"] = "Rezervasyon Detayı";
+    Layout = "~/Views/Shared/_TourLayout.cshtml";
+
+    var isConfirmed = Model.BookingStatus == "Confirmed" || Model.BookingStatus == "Onaylandı";
+    var isCancelled = Model.BookingStatus == "Cancelled" || Model.BookingStatus == "İptal Edildi";
+
+    var detailTour = ViewBag.Tour as GetByIdTourDto;
+    decimal detailUnit = Model.ParticipantCount > 0 ? Model.TotalPrice / Model.ParticipantCount : Model.TotalPrice;
+    string detailSymbol = "₺";
+    if (detailTour != null)
+    {
+        if (detailTour.PriceUSD != null && detailUnit == detailTour.PriceUSD) detailSymbol = "$";
+        else if (detailTour.PriceEUR != null && detailUnit == detailTour.PriceEUR) detailSymbol = "€";
+    }
+}
+
+@section Styles {
+    <style>
+        /* ── HEADER ── */
+        .detail-header-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+            .detail-header-row .eyebrow {
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+                color: var(--accent);
+                margin-bottom: 4px;
+            }
+
+            .detail-header-row .page-title {
+                margin: 0;
+            }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #fff;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            box-shadow: var(--sh-sm);
+            transition: background .15s, color .15s;
+        }
+
+            .btn-back:hover {
+                background: var(--surface);
+                color: var(--navy);
+            }
+
+        /* ── GRID ── */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        /* ── CARDS ── */
+        .detail-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--sh-sm);
+            overflow: hidden;
+            animation: fadeUp .35s ease both;
+        }
+
+            .detail-card:nth-child(2) {
+                animation-delay: .05s;
+            }
+
+        .detail-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+            .detail-card-header h5 {
+                font-family: 'Instrument Serif', serif;
+                font-size: 17px;
+                margin: 0;
+                color: var(--navy);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+                .detail-card-header h5 i {
+                    color: var(--accent);
+                    font-size: 15px;
+                }
+
+        .detail-card-body {
+            padding: 22px;
+        }
+
+        /* Rows */
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 11px 0;
+            border-bottom: 1px solid rgba(0,0,0,.05);
+        }
+
+            .info-row:last-child {
+                border-bottom: none;
+            }
+
+        .info-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--accent-lite);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .info-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--navy);
+        }
+
+        /* Status badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .status-confirmed {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* Price highlight */
+        .price-highlight {
+            font-family: 'Instrument Serif', serif;
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--accent-dk);
+        }
+
+        /* Actions card */
+        .actions-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--sh-sm);
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            animation: fadeUp .45s ease both;
+        }
+
+            .actions-card .label {
+                font-size: 13px;
+                color: var(--text-muted);
+                font-weight: 500;
+                margin-right: auto;
+            }
+
+        .btn-approve {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #10b981;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .15s, transform .15s, box-shadow .15s;
+            box-shadow: 0 3px 10px rgba(16,185,129,.3);
+        }
+
+            .btn-approve:hover {
+                background: #059669;
+                color: #fff;
+                transform: translateY(-1px);
+                box-shadow: 0 6px 16px rgba(16,185,129,.35);
+            }
+
+        .btn-cancel {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .15s, transform .15s;
+        }
+
+            .btn-cancel:hover {
+                background: #fecaca;
+                color: #b91c1c;
+                transform: translateY(-1px);
+            }
+
+        @@media (max-width: 768px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions-card .label {
+                width: 100%;
+                margin-right: 0;
+            }
+        }
+    </style>
+}
+
+<!-- Header -->
+<div class="detail-header-row">
+    <div>
+        <p class="eyebrow">Rezervasyon Yönetimi</p>
+        <h1 class="page-title">Rezervasyon Detayı</h1>
+    </div>
+    <a href="/AdminBooking/Index" class="btn-back">
+        <i class="bi bi-arrow-left"></i> Listeye Dön
+    </a>
+</div>
+
+<!-- Cards -->
+<div class="detail-grid">
+
+    <!-- Müşteri -->
+    <div class="detail-card">
+        <div class="detail-card-header">
+            <h5><i class="bi bi-person-fill"></i> Müşteri Bilgileri</h5>
+        </div>
+        <div class="detail-card-body">
+            <div class="info-row">
+                <div class="info-icon"><i class="bi bi-person"></i></div>
+                <div>
+                    <div class="info-label">Ad Soyad</div>
+                    <div class="info-value">@Model.CustomerName</div>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-icon"><i class="bi bi-envelope"></i></div>
+                <div>
+                    <div class="info-label">E-Posta</div>
+                    <div class="info-value">@Model.CustomerEmail</div>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-icon"><i class="bi bi-telephone"></i></div>
+                <div>
+                    <div class="info-label">Telefon</div>
+                    <div class="info-value">@Model.CustomerPhone</div>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-icon"><i class="bi bi-clock"></i></div>
+                <div>
+                    <div class="info-label">Rezervasyon Tarihi</div>
+                    <div class="info-value">@Model.BookingDate.ToString("dd MMMM yyyy, HH:mm")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tur -->
+    <div class="detail-card">
+        <div class="detail-card-header">
+            <h5><i class="bi bi-map-fill"></i> Tur Bilgileri</h5>
+            @if (isConfirmed)
+            {
+                <span class="status-badge status-confirmed"><i class="bi bi-check-circle-fill"></i> Onaylandı</span>
+            }
+            else if (isCancelled)
+            {
+                <span class="status-badge status-cancelled"><i class="bi bi-x-circle-fill"></i> İptal Edildi</span>
+            }
+            else
+            {
+                <span class="status-badge status-pending"><i class="bi bi-clock-fill"></i> Bekliyor</span>
+            }
+        </div>
+        <div class="detail-card-body">
+            <div class="info-row">
+                <div class="info-icon"><i class="bi bi-map"></i></div>
+                <div>
+                    <div class="info-label">Tur Adı</div>
+                    <div class="info-value">@(ViewBag.TourName ?? "Bilinmiyor")</div>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-icon"><i class="bi bi-calendar-event"></i></div>
+                <div>
+                    <div class="info-label">Tur Başlangıç Tarihi</div>
+                    <div class="info-value">
+                        @if (Model.TourStartDate != default)
+                        {
+                            @Model.TourStartDate.ToString("dd MMMM yyyy")
+                        }
+                        else
+                        {
+                            <span style="color:var(--text-muted);">Tarih bilgisi bulunamadı</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-icon"><i class="bi bi-people-fill"></i></div>
+                <div>
+                    <div class="info-label">Kişi Sayısı</div>
+                    <div class="info-value">@Model.ParticipantCount Kişi</div>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-icon"><i class="bi bi-currency-dollar"></i></div>
+                <div>
+                    <div class="info-label">Toplam Tutar</div>
+                    <div class="price-highlight">@detailSymbol@Model.TotalPrice.ToString("N0")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="actions-card">
+    <span class="label">
+        <i class="bi bi-info-circle me-1" style="color:var(--accent);"></i>
+        Bu rezervasyon için işlem yapabilirsiniz.
+    </span>
+    @if (!isConfirmed && !isCancelled)
+    {
+        <a href="/AdminBooking/ApproveBooking/@Model.Id" class="btn-approve">
+            <i class="bi bi-check-lg"></i> Onayla
+        </a>
+    }
+    @if (!isCancelled)
+    {
+        <a href="/AdminBooking/CancelBooking/@Model.Id" class="btn-cancel"
+           onclick="return confirm('Bu rezervasyonu iptal etmek istediğinize emin misiniz?')">
+            <i class="bi bi-x-lg"></i> İptal Et
+        </a>
+    }
+    @if (isConfirmed)
+    {
+        <span style="font-size:13px; color:#15803d; font-weight:600;">
+            <i class="bi bi-check-circle-fill me-1"></i> Bu rezervasyon onaylanmış durumda.
+        </span>
+    }
+    @if (isCancelled)
+    {
+        <span style="font-size:13px; color:#b91c1c; font-weight:600;">
+            <i class="bi bi-x-circle-fill me-1"></i> Bu rezervasyon iptal edilmiş.
+        </span>
+    }
+</div>

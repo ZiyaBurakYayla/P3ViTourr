@@ -1,0 +1,210 @@
+﻿<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        'use strict';
+
+        /* ── Sidebar toggle ── */
+        const sidebar   = document.getElementById('sidebar');
+        const wrapper   = document.getElementById('main-wrapper');
+        const backdrop  = document.getElementById('sidebar-backdrop');
+        const btnToggle = document.getElementById('btnToggleSidebar');
+
+        function isMobile() { return window.innerWidth < 992; }
+
+        btnToggle.addEventListener('click', () => {
+            if (isMobile()) {
+                sidebar.classList.toggle('mobile-open');
+                backdrop.classList.toggle('show');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                wrapper.classList.toggle('expanded');
+                updateTooltips();
+                localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+            }
+        });
+
+        backdrop.addEventListener('click', () => {
+            sidebar.classList.remove('mobile-open');
+            backdrop.classList.remove('show');
+        });
+
+        if (!isMobile() && localStorage.getItem('sidebar-collapsed') === 'true') {
+            sidebar.classList.add('collapsed');
+            wrapper.classList.add('expanded');
+        }
+
+        /* ── Tooltips ── */
+        let tooltipInstances = [];
+        function updateTooltips() {
+            tooltipInstances.forEach(t => t.dispose());
+            tooltipInstances = [];
+            if (sidebar.classList.contains('collapsed')) {
+                document.querySelectorAll('#sidebar .nav-item-link').forEach(el => {
+                    const title = el.querySelector('.nav-label')?.textContent?.trim();
+                    if (title) tooltipInstances.push(new bootstrap.Tooltip(el, { title, placement: 'right', trigger: 'hover' }));
+                });
+            }
+        }
+        updateTooltips();
+
+        /* ── Ripple ── */
+        document.querySelectorAll('.nav-item-link').forEach(link => {
+            link.addEventListener('click', function (e) {
+                const r = document.createElement('span');
+                r.className = 'ripple';
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+                this.appendChild(r);
+                setTimeout(() => r.remove(), 600);
+            });
+        });
+
+        /* ── Content fade-in ── */
+        const contentArea = document.getElementById('content-area');
+        if (contentArea) { contentArea.style.animation = 'none'; contentArea.offsetHeight; contentArea.style.animation = ''; }
+
+        /* ── Bootstrap tooltips ── */
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+
+        /* ── Table row animation ── */
+        document.querySelectorAll('.table tbody tr').forEach((row, i) => {
+            row.style.animationDelay = `${i * 0.03}s`;
+            row.classList.add('row-fade');
+        });
+
+        /* ════════════════════════════════════════
+           TUR ARAMA — AJAX dropdown
+        ════════════════════════════════════════ */
+        const searchInput    = document.getElementById('topbarSearchInput');
+        const searchDropdown = document.getElementById('searchDropdown');
+
+        if (!searchInput || !searchDropdown) return;
+
+        let debounceTimer = null;
+        let currentLang   = document.documentElement.lang || 'tr';
+
+        function highlight(text, query) {
+            if (!query) return text;
+            const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return text.replace(new RegExp(`(${escaped})`, 'gi'), '<mark class="sr-highlight">$1</mark>');
+        }
+
+        function showLoading() {
+            searchDropdown.innerHTML = '<div class="sr-loading"><i class="bi bi-arrow-repeat" style="animation:spin .8s linear infinite;display:inline-block;"></i> Aranıyor…</div>';
+            searchDropdown.classList.add('show');
+        }
+
+        function showEmpty(query) {
+            searchDropdown.innerHTML = `<div class="sr-empty"><i class="bi bi-search"></i>"${query}" için sonuç bulunamadı.</div>`;
+            searchDropdown.classList.add('show');
+        }
+
+        function hideDropdown() {
+            searchDropdown.classList.remove('show');
+            searchDropdown.innerHTML = '';
+        }
+
+        function renderResults(tours, query) {
+            if (!tours || tours.length === 0) { showEmpty(query); return; }
+
+            const lang = currentLang === 'tr' ? 'tr' : 'en';
+
+            let html = `<div class="search-dropdown-header">Turlar — ${tours.length} sonuç</div>`;
+
+            tours.slice(0, 6).forEach(tour => {
+                // Title: Dictionary veya string olabilir
+                let title = '';
+                if (tour.title && typeof tour.title === 'object') {
+                    title = tour.title[lang] || tour.title['tr'] || tour.title['en'] || Object.values(tour.title)[0] || 'Tur';
+                } else {
+                    title = tour.title || 'Tur';
+                }
+
+                const img    = (tour.imageUrls && tour.imageUrls.length > 0) ? tour.imageUrls[0] : null;
+                const price  = tour.priceUSD || tour.priceTRY || tour.priceEUR || 0;
+                const days   = tour.duration ? `${tour.duration} Gün` : '';
+                const imgHtml = img
+                    ? `<img class="sr-img" src="${img}" alt="${title}" onerror="this.style.display='none'">`
+                    : `<div class="sr-icon"><i class="bi bi-map-fill"></i></div>`;
+
+                html += `
+                    <a class="sr-item" href="/AdminTour/Edit/${tour.id || tour.Id}">
+                        ${imgHtml}
+                        <div>
+                            <div class="sr-title">${highlight(title, query)}</div>
+                            <div class="sr-sub">${days}${days && price ? ' · ' : ''}${price ? '$' + Number(price).toLocaleString() : ''}</div>
+                        </div>
+                    </a>`;
+            });
+
+            if (tours.length > 6) {
+                html += `<div class="sr-footer"><a href="/AdminTour/Index?search=${encodeURIComponent(query)}">Tüm ${tours.length} sonucu gör →</a></div>`;
+            }
+
+            searchDropdown.innerHTML = html;
+            searchDropdown.classList.add('show');
+        }
+
+        async function doSearch(query) {
+            if (!query || query.length < 2) { hideDropdown(); return; }
+            showLoading();
+            try {
+                const res  = await fetch(`/AdminTour/Search?q=${encodeURIComponent(query)}`, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                renderResults(data, query);
+            } catch (err) {
+                searchDropdown.innerHTML = '<div class="sr-empty"><i class="bi bi-exclamation-circle"></i>Arama sırasında bir hata oluştu.</div>';
+            }
+        }
+
+        searchInput.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            const q = searchInput.value.trim();
+            if (!q) { hideDropdown(); return; }
+            debounceTimer = setTimeout(() => doSearch(q), 320);
+        });
+
+        searchInput.addEventListener('keydown', e => {
+            if (e.key === 'Escape') { hideDropdown(); searchInput.blur(); }
+            if (e.key === 'Enter' && searchInput.value.trim()) {
+                window.location.href = `/AdminTour/Index?search=${encodeURIComponent(searchInput.value.trim())}`;
+            }
+        });
+
+        // Dışarı tıklayınca kapat
+        document.addEventListener('click', e => {
+            if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target)) {
+                hideDropdown();
+            }
+        });
+
+    })();
+</script>
+
+<style>
+    @@keyframes rowFade {
+        from {
+            opacity: 0;
+            transform: translateX(-6px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .row-fade {
+        animation: rowFade .3s ease both;
+    }
+
+    @@keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+</style>

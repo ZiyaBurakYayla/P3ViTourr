@@ -1,0 +1,598 @@
+﻿@using P3ViTourr.Dtos.CategoryDto
+@using P3ViTourr.Dtos.DestinationDto
+@model List<P3ViTourr.Dtos.TourDtos.ResultTourDto>
+@{
+    ViewData["Title"] = "Tur Listesi";
+    Layout = "~/Views/Shared/_TourLayout.cshtml";
+    var categories      = ViewBag.Categories   as List<ResultCategoryDto>    ?? new();
+    var destinations    = ViewBag.Destinations as List<ResultDestinationDto> ?? new();
+    var selectedCurrency = Context.Request.Cookies["SelectedCurrency"] ?? "TRY";
+}
+
+@section Styles {
+<style>
+    /* ── HEADER ── */
+    .tours-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+    }
+    .tours-header-left .eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: var(--accent);
+        margin-bottom: 4px;
+    }
+    .tours-header-left .page-title { margin: 0; }
+
+    .tours-header-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    /* Para birimi seçici */
+    .currency-pill {
+        display: flex;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: var(--sh-sm);
+    }
+    .currency-pill button {
+        padding: 8px 14px;
+        font-size: 12.5px;
+        font-weight: 600;
+        font-family: 'DM Sans', sans-serif;
+        border: none;
+        background: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: background .15s, color .15s;
+        border-right: 1px solid var(--border);
+    }
+    .currency-pill button:last-child { border-right: none; }
+    .currency-pill button.active {
+        background: var(--accent);
+        color: #fff;
+    }
+    .currency-pill button:not(.active):hover {
+        background: var(--surface);
+        color: var(--navy);
+    }
+
+    /* Arama */
+    .search-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 14px;
+        box-shadow: var(--sh-sm);
+        min-width: 200px;
+    }
+    .search-box i { color: var(--text-muted); font-size: 14px; }
+    .search-box input {
+        border: none; outline: none;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 13px;
+        color: var(--text-main);
+        background: transparent;
+        width: 100%;
+    }
+    .search-box input::placeholder { color: #b0b7c3; }
+
+    /* Ekle butonu */
+    .btn-add {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background .15s, transform .15s, box-shadow .15s;
+        text-decoration: none;
+        box-shadow: 0 3px 10px rgba(26,107,74,.3);
+        white-space: nowrap;
+    }
+    .btn-add:hover {
+        background: var(--accent-dk);
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(26,107,74,.35);
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+    .stat-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 16px;
+        box-shadow: var(--sh-sm);
+        font-size: 13px;
+    }
+    .stat-pill i { font-size: 15px; color: var(--accent); }
+    .stat-pill .val { font-weight: 700; color: var(--navy); }
+    .stat-pill .lbl { color: var(--text-muted); }
+
+    /* ── CARD + TABLE ── */
+    .tours-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: var(--sh-sm);
+        overflow: hidden;
+    }
+
+    .tours-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .tours-table thead th {
+        background: var(--surface);
+        padding: 13px 18px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        white-space: nowrap;
+    }
+    .tours-table tbody tr {
+        border-bottom: 1px solid rgba(0,0,0,.05);
+        transition: background .12s;
+        animation: rowSlide .35s ease both;
+    }
+    .tours-table tbody tr:last-child { border-bottom: none; }
+    .tours-table tbody tr:hover { background: rgba(26,107,74,.025); }
+
+    @@keyframes rowSlide {
+        from { opacity: 0; transform: translateY(6px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    @for (int ri = 0; ri < 20; ri++) {
+        <text>.tours-table tbody tr:nth-child(@ri) { animation-delay: @(ri * 0.04)s; }</text>
+    }
+
+    .tours-table tbody td {
+        padding: 14px 18px;
+        font-size: 13.5px;
+        color: var(--text-main);
+        vertical-align: middle;
+    }
+
+    /* Tour cell */
+    .tour-cell { display: flex; align-items: center; gap: 13px; }
+    .tour-thumb {
+        width: 52px; height: 52px;
+        border-radius: 10px;
+        object-fit: cover;
+        flex-shrink: 0;
+        border: 1px solid var(--border);
+        transition: transform .25s;
+    }
+    .tour-cell:hover .tour-thumb { transform: scale(1.06); }
+    .tour-thumb-placeholder {
+        width: 52px; height: 52px;
+        border-radius: 10px;
+        background: var(--surface);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--text-muted);
+        font-size: 20px;
+        flex-shrink: 0;
+        border: 1px solid var(--border);
+    }
+    .tour-name {
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--navy);
+        text-decoration: none;
+        transition: color .15s;
+        display: block;
+        line-height: 1.3;
+    }
+    .tour-name:hover { color: var(--accent); }
+    .tour-id { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Badges */
+    .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+    .tag-cat  { background: #f3e8ff; color: #7e22ce; }
+    .tag-dest { background: #e0f2fe; color: #0369a1; }
+    .tag-on   { background: #dcfce7; color: #15803d; }
+    .tag-off  { background: #f1f5f9; color: #64748b; }
+
+    /* Duration */
+    .duration-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--navy);
+    }
+    .duration-badge i { color: var(--accent); font-size: 13px; }
+
+    /* Capacity */
+    .cap-wrap { display: flex; align-items: center; gap: 8px; }
+    .cap-bar-track {
+        width: 60px; height: 5px;
+        background: var(--surface);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .cap-bar-fill {
+        height: 100%;
+        border-radius: 10px;
+        background: linear-gradient(90deg, var(--accent), #2d9966);
+    }
+    .cap-val { font-size: 13px; font-weight: 600; color: var(--navy); }
+
+    /* Price */
+    .price-val {
+        font-family: 'Instrument Serif', serif;
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--accent-dk);
+    }
+
+    /* Action buttons */
+    .action-btns { display: flex; gap: 6px; }
+    .btn-act {
+        width: 33px; height: 33px;
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        border: none;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background .15s, transform .15s;
+        text-decoration: none;
+    }
+    .btn-act:hover { transform: translateY(-2px); }
+    .btn-act-review { background: rgba(26,107,74,.1);  color: var(--accent); }
+    .btn-act-review:hover { background: rgba(26,107,74,.2); }
+    .btn-act-edit   { background: #e0f2fe; color: #0369a1; }
+    .btn-act-edit:hover   { background: #bae6fd; }
+    .btn-act-delete { background: #fee2e2; color: #b91c1c; }
+    .btn-act-delete:hover { background: #fecaca; }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 64px 24px;
+        color: var(--text-muted);
+    }
+    .empty-state i { font-size: 48px; display: block; margin-bottom: 14px; opacity: .3; }
+    .empty-state h4 { font-family: 'Instrument Serif', serif; font-size: 22px; color: var(--navy); margin-bottom: 6px; }
+
+    /* Filter row */
+    .filter-row {
+        display: flex;
+        gap: 10px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        background: #fafbfd;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .filter-row select {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 12.5px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px 12px;
+        color: var(--text-main);
+        background: #fff;
+        outline: none;
+        cursor: pointer;
+    }
+    .filter-row select:focus { border-color: var(--accent); }
+    .filter-count {
+        margin-left: auto;
+        font-size: 12.5px;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+    .filter-count span { font-weight: 700; color: var(--navy); }
+</style>
+}
+
+@{
+    int totalActive   = Model.Count(x => x.IsActive);
+    int totalPassive  = Model.Count(x => !x.IsActive);
+}
+
+<!-- Header -->
+<div class="tours-header">
+    <div class="tours-header-left">
+        <p class="eyebrow">Tur Yönetimi</p>
+        <h1 class="page-title">Tur Listesi</h1>
+    </div>
+    <div class="tours-header-right">
+        <!-- Para birimi -->
+        <div class="currency-pill">
+            <button class="@(selectedCurrency == "TRY" ? "active" : "")" onclick="setCurrency('TRY')">₺ TRY</button>
+            <button class="@(selectedCurrency == "USD" ? "active" : "")" onclick="setCurrency('USD')">$ USD</button>
+            <button class="@(selectedCurrency == "EUR" ? "active" : "")" onclick="setCurrency('EUR')">€ EUR</button>
+        </div>
+        <!-- Arama -->
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" id="tourSearch" placeholder="Tur ara…" oninput="filterTable()">
+        </div>
+        <!-- Ekle -->
+        <a href="/AdminTour/CreateTour" class="btn-add">
+            <i class="bi bi-plus-lg"></i> Yeni Tur
+        </a>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-bar">
+    <div class="stat-pill">
+        <i class="bi bi-map-fill"></i>
+        <span class="val">@Model.Count</span>
+        <span class="lbl">Toplam Tur</span>
+    </div>
+    <div class="stat-pill">
+        <i class="bi bi-check-circle-fill" style="color:#10b981;"></i>
+        <span class="val">@totalActive</span>
+        <span class="lbl">Aktif</span>
+    </div>
+    <div class="stat-pill">
+        <i class="bi bi-pause-circle-fill" style="color:#94a3b8;"></i>
+        <span class="val">@totalPassive</span>
+        <span class="lbl">Pasif</span>
+    </div>
+    <div class="stat-pill">
+        <i class="bi bi-geo-alt-fill"></i>
+        <span class="val">@destinations.Count</span>
+        <span class="lbl">Destinasyon</span>
+    </div>
+</div>
+
+<!-- Tablo -->
+<div class="tours-card">
+    <!-- Filtre -->
+    <div class="filter-row">
+        <select id="filterStatus" onchange="filterTable()">
+            <option value="">Tüm Durumlar</option>
+            <option value="aktif">Aktif</option>
+            <option value="pasif">Pasif</option>
+        </select>
+        <select id="filterDest" onchange="filterTable()">
+            <option value="">Tüm Lokasyonlar</option>
+            @foreach (var d in destinations)
+            {
+                var dName = d.City?.ContainsKey("tr") == true ? d.City["tr"] : d.Id;
+                <option value="@dName.ToLower()">@dName</option>
+            }
+        </select>
+        <select id="filterCat" onchange="filterTable()">
+            <option value="">Tüm Kategoriler</option>
+            @foreach (var c in categories)
+            {
+                var cName = c.CategoryName?.ContainsKey("tr") == true ? c.CategoryName["tr"] : c.Id;
+                <option value="@cName.ToLower()">@cName</option>
+            }
+        </select>
+        <div class="filter-count">
+            <span id="visibleCount">@Model.Count</span> / @Model.Count tur
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="tours-table" id="toursTable">
+            <thead>
+                <tr>
+                    <th>Tur</th>
+                    <th>Kategori / Lokasyon</th>
+                    <th>Süre</th>
+                    <th>Kapasite</th>
+                    <th>Fiyat</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody id="toursBody">
+                @foreach (var item in Model)
+                {
+                    var category   = categories.FirstOrDefault(x => x.Id == item.CategoryId);
+                    var catName    = category?.CategoryName?.ContainsKey("tr") == true ? category.CategoryName["tr"] : "—";
+                    var dest       = destinations.FirstOrDefault(x => x.Id == item.DestinationId);
+                    var destName   = dest?.City?.ContainsKey("tr") == true ? dest.City["tr"] : "—";
+                    var tourTitle  = item.Title?.ContainsKey("tr") == true ? item.Title["tr"] : "—";
+                    var imgUrl     = item.ImageUrls?.FirstOrDefault() ?? "";
+
+                    int avgCap = 0;
+                    int maxCap = 0;
+                    if (item.AvailableDates != null && item.AvailableDates.Any())
+                    {
+                        avgCap = (int)Math.Round(item.AvailableDates.Average(x => x.Capacity));
+                        maxCap = item.AvailableDates.Max(x => x.Capacity);
+                    }
+
+                    decimal displayPrice = 0;
+                    string symbol = "₺";
+                    if (selectedCurrency == "TRY")      { displayPrice = item.PriceTRY ?? item.PriceUSD ?? item.PriceEUR ?? item.Price; symbol = "₺"; }
+                    else if (selectedCurrency == "EUR") { displayPrice = item.PriceEUR ?? item.PriceUSD ?? item.PriceTRY ?? item.Price; symbol = "€"; }
+                    else                                { displayPrice = item.PriceUSD ?? item.PriceEUR ?? item.PriceTRY ?? item.Price; symbol = "$"; }
+
+                    var capPct = maxCap > 0 ? (int)((avgCap / (double)maxCap) * 100) : 0;
+
+                    <tr data-title="@tourTitle.ToLower()"
+                        data-status="@(item.IsActive ? "aktif" : "pasif")"
+                        data-dest="@destName.ToLower()"
+                        data-cat="@catName.ToLower()">
+
+                        <td>
+                            <div class="tour-cell">
+                                @if (!string.IsNullOrEmpty(imgUrl))
+                                {
+                                    <a href="/AdminTour/TourDates/@item.Id">
+                                        <img src="@imgUrl" class="tour-thumb" alt="@tourTitle"
+                                             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                        <div class="tour-thumb-placeholder" style="display:none;"><i class="bi bi-image"></i></div>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a href="/AdminTour/TourDates/@item.Id">
+                                        <div class="tour-thumb-placeholder"><i class="bi bi-image"></i></div>
+                                    </a>
+                                }
+                                <div>
+                                    <a href="/AdminTour/TourDates/@item.Id" class="tour-name">@tourTitle</a>
+                                    <div class="tour-id">#@item.Id.Substring(0, Math.Min(8, item.Id.Length))…</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="tag tag-cat" style="margin-bottom:4px; display:inline-flex;">
+                                <i class="bi bi-tag-fill"></i> @catName
+                            </span><br>
+                            <span class="tag tag-dest" style="display:inline-flex;">
+                                <i class="bi bi-geo-alt-fill"></i> @destName
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="duration-badge">
+                                <i class="bi bi-clock-fill"></i> @item.Duration Gün
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="cap-wrap">
+                                <div>
+                                    <div class="cap-val">@avgCap kişi</div>
+                                    <div class="cap-bar-track" style="margin-top:4px;">
+                                        <div class="cap-bar-fill" style="width:@capPct%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="price-val">@symbol@displayPrice.ToString("N0")</span>
+                        </td>
+
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="tag tag-on"><i class="bi bi-circle-fill" style="font-size:8px;"></i> Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="tag tag-off"><i class="bi bi-circle" style="font-size:8px;"></i> Pasif</span>
+                            }
+                        </td>
+
+                        <td>
+                            <div class="action-btns">
+                                <a href="/AdminTour/TourReviews/@item.Id" class="btn-act btn-act-review" title="Yorumlar">
+                                    <i class="bi bi-chat-heart-fill"></i>
+                                </a>
+                                <a href="/AdminTour/UpdateTour/@item.Id" class="btn-act btn-act-edit" title="Düzenle">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <a href="/AdminTour/DeleteTour/@item.Id" class="btn-act btn-act-delete" title="Sil"
+                                   onclick="return confirm('Bu turu silmek istediğinize emin misiniz?')">
+                                    <i class="bi bi-trash-fill"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-map"></i>
+                <h4>Henüz Tur Eklenmedi</h4>
+                <p style="font-size:13.5px;">İlk turunuzu eklemek için "Yeni Tur" butonunu kullanın.</p>
+                <a href="/AdminTour/CreateTour" class="btn-add" style="margin-top:16px; display:inline-flex;">
+                    <i class="bi bi-plus-lg"></i> Yeni Tur Ekle
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    /* ── Para birimi ── */
+    function setCurrency(val) {
+        const exp = new Date();
+        exp.setFullYear(exp.getFullYear() + 1);
+        document.cookie = `SelectedCurrency=${val}; expires=${exp.toUTCString()}; path=/`;
+        window.location.reload();
+    }
+
+    /* ── Canlı filtre ── */
+    function filterTable() {
+        const search = document.getElementById('tourSearch').value.toLowerCase().trim();
+        const status = document.getElementById('filterStatus').value;
+        const dest   = document.getElementById('filterDest').value;
+        const cat    = document.getElementById('filterCat').value;
+
+        const rows = document.querySelectorAll('#toursBody tr');
+        let visible = 0;
+
+        rows.forEach(row => {
+            const title    = row.dataset.title  || '';
+            const rowStat  = row.dataset.status || '';
+            const rowDest  = row.dataset.dest   || '';
+            const rowCat   = row.dataset.cat    || '';
+
+            const ok =
+                (!search || title.includes(search)) &&
+                (!status || rowStat === status)     &&
+                (!dest   || rowDest.includes(dest)) &&
+                (!cat    || rowCat.includes(cat));
+
+            row.style.display = ok ? '' : 'none';
+            if (ok) visible++;
+        });
+
+        document.getElementById('visibleCount').textContent = visible;
+    }
+</script>
+}

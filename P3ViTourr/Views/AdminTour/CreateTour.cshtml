@@ -1,0 +1,550 @@
+﻿@model P3ViTourr.Dtos.TourDtos.CreateTourDto
+@{
+    ViewData["Title"] = "Sihirbaz ile Yeni Tur";
+    Layout = "~/Views/Shared/_TourLayout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .section-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .page-eyebrow {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .form-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .form-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            background: #fafbfd;
+        }
+
+        .form-card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .fci-blue {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .fci-green {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .fci-purple {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .fci-yellow {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .form-card-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .form-card-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .form-card-body {
+            padding: 24px;
+        }
+
+        .form-label-custom {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 7px;
+        }
+
+        .form-control-custom {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #f8fafc;
+            outline: none;
+            transition: .2s;
+            font-family: inherit;
+            font-size: 13.5px;
+        }
+
+            .form-control-custom:focus {
+                border-color: var(--accent);
+                background: #fff;
+                box-shadow: 0 0 0 3px rgba(45,156,219,.14);
+            }
+
+        .stepper-input {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            height: 46px;
+            background: #f8fafc;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .btn-submit {
+            padding: 12px 24px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+            .btn-submit:hover {
+                background: var(--accent-dk);
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(45,156,219,.3);
+            }
+
+        .btn-back-step {
+            padding: 12px 24px;
+            background: #f1f5f9;
+            color: var(--navy);
+            border: none;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+            .btn-back-step:hover {
+                background: #e2e8f0;
+            }
+
+        .btn-add-img {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px dashed #7dd3fc;
+        }
+
+            .btn-add-img:hover {
+                background: #bae6fd;
+            }
+
+        /* Tarih satırı */
+        .date-entry-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+            position: relative;
+        }
+
+        @@media (max-width:600px) {
+            .date-entry-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .btn-remove-date {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #fef2f2;
+            color: #ef4444;
+            border: 1px solid #fecaca;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background .15s;
+        }
+
+            .btn-remove-date:hover {
+                background: #fee2e2;
+            }
+
+        /* Kapasite bilgi kutusu */
+        .cap-info-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(26,107,74,.06);
+            border: 1px solid rgba(26,107,74,.15);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: var(--accent-dk);
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+            .cap-info-box i {
+                color: var(--accent);
+            }
+
+        .wizard-step {
+            display: none;
+            animation: fadeIn .4s;
+        }
+
+            .wizard-step.active {
+                display: block;
+            }
+
+        .progress-bar-wrap {
+            height: 8px;
+            background: var(--surface);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        #formProgressBar {
+            height: 100%;
+            background: linear-gradient(90deg,var(--accent),#38bdf8);
+            width: 0%;
+            transition: width .4s;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+}
+
+<div class="section-header">
+    <div>
+        <p class="page-eyebrow">Tur Yönetimi</p>
+        <h1 class="page-title">Sihirbaz ile Tur Ekle</h1>
+    </div>
+</div>
+
+<div class="progress-bar-wrap">
+    <div id="formProgressBar"></div>
+</div>
+
+<form method="post" id="createTourWizard" novalidate>
+    @Html.AntiForgeryToken()
+
+    @* 1. ADIM: TEMEL BİLGİLER *@
+    <div id="step-basic" class="wizard-step active">
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="form-card-icon fci-blue"><i class="bi bi-info-circle-fill"></i></div>
+                <div>
+                    <p class="form-card-title">1. Adım: Temel Bilgiler</p>
+                    <p class="form-card-subtitle">Kategori, lokasyon ve başlıklar</p>
+                </div>
+            </div>
+            <div class="form-card-body">
+                <div class="row g-4 mb-4">
+                    <div class="col-sm-3">
+                        <label class="form-label-custom">Kategori</label>
+                        <select asp-for="CategoryId" class="form-control-custom" asp-items="ViewBag.Categories">
+                            <option value="">Seçiniz</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-3">
+                        <label class="form-label-custom">Lokasyon</label>
+                        <select asp-for="DestinationId" class="form-control-custom" asp-items="ViewBag.Destinations">
+                            <option value="">Seçiniz</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-3">
+                        <label class="form-label-custom">Tur Süresi (Gün)</label>
+                        <input asp-for="Duration" id="Duration" class="stepper-input" type="number" min="1" value="1" />
+                    </div>
+                    <div class="col-sm-3">
+                        <label class="form-label-custom">Kapasite</label>
+                        <input asp-for="Capacity" class="stepper-input" type="number" min="1" value="20" />
+                    </div>
+                </div>
+                <div class="row g-4 mb-4">
+                    <div class="col-sm-6">
+                        <label class="form-label-custom">Tur Adı (TR)</label>
+                        <input name="Title[tr]" class="form-control-custom" placeholder="Kapadokya Turu" />
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label-custom">Tur Adı (EN)</label>
+                        <input name="Title[en]" class="form-control-custom" placeholder="Cappadocia Tour" />
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-sm-6">
+                        <label class="form-label-custom">Açıklama (TR)</label>
+                        <textarea name="Description[tr]" class="form-control-custom" rows="3"></textarea>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label-custom">Açıklama (EN)</label>
+                        <textarea name="Description[en]" class="form-control-custom" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="button" class="btn-submit" onclick="goToNext()">Devam Et <i class="bi bi-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* GÜN PLANLARI (Dinamik) *@
+    <div id="dynamic-days-container"></div>
+
+    @* TUR TARİHLERİ *@
+    <div id="step-dates" class="wizard-step">
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="form-card-icon fci-yellow"><i class="bi bi-calendar-check"></i></div>
+                <div>
+                    <p class="form-card-title">Tur Tarihleri ve Kontenjan</p>
+                    <p class="form-card-subtitle">Her tarih aralığı için başlangıç, bitiş ve kontenjan belirleyin</p>
+                </div>
+            </div>
+            <div class="form-card-body">
+
+                <div class="cap-info-box">
+                    <i class="bi bi-info-circle-fill"></i>
+                    Kontenjan: Her tarih aralığındaki maksimum katılımcı sayısıdır. Tur listesinde son seferin kontenjanı gösterilir.
+                </div>
+
+                <div id="tour-dates-list">
+                    <div class="date-entry-row">
+                        <div>
+                            <label class="form-label-custom">Başlangıç Tarihi</label>
+                            <input type="date" name="AvailableDates[0].StartDate" class="form-control-custom" />
+                        </div>
+                        <div>
+                            <label class="form-label-custom">Bitiş Tarihi</label>
+                            <input type="date" name="AvailableDates[0].EndDate" class="form-control-custom" />
+                        </div>
+                        <div>
+                            <label class="form-label-custom">Kontenjan <span style="color:var(--accent)">*</span></label>
+                            <input type="number" name="AvailableDates[0].Capacity" class="form-control-custom" value="20" min="1" placeholder="Kişi sayısı" />
+                        </div>
+                        <div></div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-back-step btn-add-img w-100 mt-2" onclick="addDateRow()">
+                    <i class="bi bi-plus-circle-fill"></i> Yeni Tarih Aralığı Ekle
+                </button>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="button" class="btn-back-step" onclick="goToPrev()"><i class="bi bi-arrow-left"></i> Geri</button>
+                    <button type="button" class="btn-submit" onclick="goToNext()">Devam Et <i class="bi bi-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* FİYAT *@
+    <div id="step-booking" class="wizard-step">
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="form-card-icon fci-purple"><i class="bi bi-currency-dollar"></i></div>
+                <div>
+                    <p class="form-card-title">Fiyatlandırma</p>
+                    <p class="form-card-subtitle">Ücretler ve yayın ayarları</p>
+                </div>
+            </div>
+            <div class="form-card-body">
+                <div class="row g-4 mb-4">
+                    <div class="col-sm-4">
+                        <label class="form-label-custom">USD Fiyatı</label>
+                        <input asp-for="PriceUSD" class="form-control-custom" type="number" step="0.01" />
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label-custom">EUR Fiyatı</label>
+                        <input asp-for="PriceEUR" class="form-control-custom" type="number" step="0.01" />
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label-custom">TRY Fiyatı</label>
+                        <input asp-for="PriceTRY" class="form-control-custom" type="number" step="0.01" />
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="button" class="btn-back-step" onclick="goToPrev()"><i class="bi bi-arrow-left"></i> Geri</button>
+                    <button type="button" class="btn-submit" onclick="goToNext()">Galeriye Geç <i class="bi bi-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* GALERİ *@
+    <div id="step-gallery" class="wizard-step">
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="form-card-icon fci-yellow"><i class="bi bi-images"></i></div>
+                <div>
+                    <p class="form-card-title">Görsel Galerisi</p>
+                    <p class="form-card-subtitle">Tur fotoğrafları</p>
+                </div>
+            </div>
+            <div class="form-card-body">
+                <div id="gallery-inputs-container">
+                    <input name="ImageUrls[0]" class="form-control-custom mb-2" placeholder="Görsel URL 1 (Kapak)" />
+                </div>
+                <div class="d-flex justify-content-between mt-5">
+                    <button type="button" class="btn-back-step" onclick="goToPrev()"><i class="bi bi-arrow-left"></i> Geri</button>
+                    <button type="submit" class="btn-submit" id="finalSubmitBtn"><i class="bi bi-check-circle-fill"></i> Turu Tamamla ve Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        let currentStepIndex = 0;
+        let stepSequence     = [];
+        let dateCount        = 1;
+
+        function buildSequence() {
+            const duration = parseInt(document.getElementById('Duration').value) || 1;
+            stepSequence = ['basic'];
+            for (let i = 1; i <= duration; i++) { stepSequence.push('day-' + i); }
+            stepSequence.push('dates', 'booking', 'gallery');
+        }
+
+        function generateDayHTML() {
+            const duration  = parseInt(document.getElementById('Duration').value) || 1;
+            const container = document.getElementById('dynamic-days-container');
+            container.innerHTML = '';
+            for (let i = 0; i < duration; i++) {
+                const d = document.createElement('div');
+                d.id = 'step-day-' + (i + 1);
+                d.className = 'wizard-step';
+                d.innerHTML = `
+                    <div class="form-card">
+                        <div class="form-card-header">
+                            <div class="form-card-icon fci-green"><i class="bi bi-calendar-event"></i></div>
+                            <div><p class="form-card-title">${i + 1}. Gün Programı</p></div>
+                        </div>
+                        <div class="form-card-body">
+                            <input type="hidden" name="TourPlans[${i}].DayNumber" value="${i + 1}" />
+                            <div class="mb-3"><label class="form-label-custom">Başlık (TR)</label><input name="TourPlans[${i}].Title[tr]" class="form-control-custom" /></div>
+                            <div class="mb-3"><label class="form-label-custom">Açıklama (TR)</label><textarea name="TourPlans[${i}].Description[tr]" class="form-control-custom" rows="3"></textarea></div>
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn-back-step" onclick="goToPrev()"><i class="bi bi-arrow-left"></i> Geri</button>
+                                <button type="button" class="btn-submit" onclick="goToNext()">Devam Et <i class="bi bi-arrow-right"></i></button>
+                            </div>
+                        </div>
+                    </div>`;
+                container.appendChild(d);
+            }
+        }
+
+        function addDateRow() {
+            const container = document.getElementById('tour-dates-list');
+            const row = document.createElement('div');
+            row.className = 'date-entry-row';
+            row.innerHTML = `
+                <div>
+                    <label class="form-label-custom">Başlangıç Tarihi</label>
+                    <input type="date" name="AvailableDates[${dateCount}].StartDate" class="form-control-custom" />
+                </div>
+                <div>
+                    <label class="form-label-custom">Bitiş Tarihi</label>
+                    <input type="date" name="AvailableDates[${dateCount}].EndDate" class="form-control-custom" />
+                </div>
+                <div>
+                    <label class="form-label-custom">Kontenjan <span style="color:var(--accent)">*</span></label>
+                    <input type="number" name="AvailableDates[${dateCount}].Capacity" class="form-control-custom" value="20" min="1" placeholder="Kişi sayısı" />
+                </div>
+                <button type="button" class="btn-remove-date" onclick="this.parentElement.remove()" title="Sil">
+                    <i class="bi bi-x"></i>
+                </button>`;
+            container.appendChild(row);
+            dateCount++;
+        }
+
+        function updateProgress() {
+            const pct = Math.round((currentStepIndex / (stepSequence.length - 1)) * 100);
+            document.getElementById('formProgressBar').style.width = pct + '%';
+        }
+
+        function goToNext() {
+            if (currentStepIndex === 0) { buildSequence(); generateDayHTML(); }
+            document.getElementById('step-' + stepSequence[currentStepIndex]).classList.remove('active');
+            currentStepIndex++;
+            document.getElementById('step-' + stepSequence[currentStepIndex]).classList.add('active');
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToPrev() {
+            document.getElementById('step-' + stepSequence[currentStepIndex]).classList.remove('active');
+            currentStepIndex--;
+            document.getElementById('step-' + stepSequence[currentStepIndex]).classList.add('active');
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        buildSequence();
+    </script>
+}

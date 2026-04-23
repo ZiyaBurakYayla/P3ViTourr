@@ -1,0 +1,436 @@
+﻿@model List<P3ViTourr.Dtos.CategoryDto.ResultCategoryDto>
+@{
+    ViewData["Title"] = "Kategori Listesi";
+    Layout = "~/Views/Shared/_TourLayout.cshtml";
+}
+
+@section Styles {
+    <style>
+        /* ── HEADER ── */
+        .cats-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .cats-header-left .eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .cats-header-left .page-title {
+            margin: 0;
+        }
+
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s, transform .15s, box-shadow .15s;
+            text-decoration: none;
+            box-shadow: 0 3px 10px rgba(26,107,74,.3);
+            white-space: nowrap;
+        }
+
+            .btn-add:hover {
+                background: var(--accent-dk);
+                color: #fff;
+                transform: translateY(-1px);
+                box-shadow: 0 6px 18px rgba(26,107,74,.35);
+            }
+
+        /* ── STATS ── */
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px;
+            box-shadow: var(--sh-sm);
+            font-size: 13px;
+        }
+
+            .stat-pill i {
+                font-size: 15px;
+                color: var(--accent);
+            }
+
+            .stat-pill .val {
+                font-weight: 700;
+                color: var(--navy);
+            }
+
+            .stat-pill .lbl {
+                color: var(--text-muted);
+            }
+
+        /* ── CARD ── */
+        .cats-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--sh-sm);
+            overflow: hidden;
+        }
+
+        /* Filter row */
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            background: #fafbfd;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-wrap-sm {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 12px;
+        }
+
+            .search-wrap-sm i {
+                color: var(--text-muted);
+                font-size: 13px;
+            }
+
+            .search-wrap-sm input {
+                border: none;
+                outline: none;
+                font-family: 'DM Sans', sans-serif;
+                font-size: 12.5px;
+                width: 180px;
+                color: var(--text-main);
+            }
+
+                .search-wrap-sm input:focus {
+                    outline: none;
+                }
+
+        .filter-count {
+            margin-left: auto;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+            .filter-count span {
+                font-weight: 700;
+                color: var(--navy);
+            }
+
+        /* ── TABLE ── */
+        .cats-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .cats-table thead th {
+                background: var(--surface);
+                padding: 13px 18px;
+                font-size: 11px;
+                font-weight: 700;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                border-bottom: 1px solid var(--border);
+                text-align: left;
+            }
+
+            .cats-table tbody tr {
+                border-bottom: 1px solid rgba(0,0,0,.05);
+                transition: background .12s;
+                animation: rowSlide .35s ease both;
+            }
+
+                .cats-table tbody tr:last-child {
+                    border-bottom: none;
+                }
+
+                .cats-table tbody tr:hover {
+                    background: rgba(26,107,74,.025);
+                }
+
+        @@keyframes rowSlide {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cats-table tbody td {
+            padding: 14px 18px;
+            font-size: 13.5px;
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        /* Category cell */
+        .cat-cell {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .cat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: var(--accent-lite);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 17px;
+            flex-shrink: 0;
+            transition: background .2s, transform .2s;
+        }
+
+        .cats-table tbody tr:hover .cat-icon {
+            background: var(--accent);
+            color: #fff;
+            transform: scale(1.08);
+        }
+
+        .cat-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--navy);
+            display: block;
+        }
+
+        .cat-en {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Index badge */
+        .index-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        /* Actions */
+        .action-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-act {
+            width: 33px;
+            height: 33px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background .15s, transform .15s;
+            text-decoration: none;
+        }
+
+            .btn-act:hover {
+                transform: translateY(-2px);
+            }
+
+        .btn-edit {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+            .btn-edit:hover {
+                background: #bae6fd;
+            }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+            .btn-delete:hover {
+                background: #fecaca;
+            }
+
+        /* Empty */
+        .empty-state {
+            text-align: center;
+            padding: 64px 24px;
+            color: var(--text-muted);
+        }
+
+            .empty-state i {
+                font-size: 48px;
+                display: block;
+                margin-bottom: 14px;
+                opacity: .3;
+            }
+
+            .empty-state h4 {
+                font-family: 'Instrument Serif', serif;
+                font-size: 22px;
+                color: var(--navy);
+                margin-bottom: 6px;
+            }
+    </style>
+}
+
+<!-- Header -->
+<div class="cats-header">
+    <div class="cats-header-left">
+        <p class="eyebrow">Kategori Yönetimi</p>
+        <h1 class="page-title">Kategori Listesi</h1>
+    </div>
+    <a href="/AdminCategory/CreateCategory" class="btn-add">
+        <i class="bi bi-plus-lg"></i> Yeni Kategori
+    </a>
+</div>
+
+<!-- Stats -->
+<div class="stats-bar">
+    <div class="stat-pill">
+        <i class="bi bi-tag-fill"></i>
+        <span class="val">@(Model?.Count ?? 0)</span>
+        <span class="lbl">Toplam Kategori</span>
+    </div>
+</div>
+
+<!-- Kart -->
+<div class="cats-card">
+    @if (Model != null && Model.Any())
+    {
+        <div class="filter-row">
+            <div class="search-wrap-sm">
+                <i class="bi bi-search"></i>
+                <input type="text" id="catSearch" placeholder="Kategori ara…" oninput="filterCats()">
+            </div>
+            <div class="filter-count">
+                <span id="visibleCount">@Model.Count</span> / @Model.Count kategori
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="cats-table">
+                <thead>
+                    <tr>
+                        <th style="width:48px;">#</th>
+                        <th>Kategori Adı</th>
+                        <th>İngilizce Adı</th>
+                        <th style="width:120px;">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody id="catsBody">
+                    @{
+                        int idx = 1;
+                    }
+                    @foreach (var item in Model)
+                    {
+                        var nameTr = item.CategoryName?.ContainsKey("tr") == true ? item.CategoryName["tr"] : "—";
+                        var nameEn = item.CategoryName?.ContainsKey("en") == true ? item.CategoryName["en"] : "—";
+
+                        <tr data-name="@nameTr.ToLower()">
+                            <td><span class="index-badge">@idx</span></td>
+                            <td>
+                                <div class="cat-cell">
+                                    <div class="cat-icon"><i class="bi bi-tag-fill"></i></div>
+                                    <div>
+                                        <span class="cat-name">@nameTr</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span style="color:var(--text-muted); font-size:13px;">@nameEn</span>
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <a href="/AdminCategory/UpdateCategory/@item.Id"
+                                       class="btn-act btn-edit" title="Düzenle">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a href="/AdminCategory/DeleteCategory/@item.Id"
+                                       class="btn-act btn-delete" title="Sil"
+                                       onclick="return confirm('Bu kategoriyi silmek istediğinize emin misiniz?')">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        idx++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="bi bi-folder-x"></i>
+            <h4>Kategori Bulunamadı</h4>
+            <p style="font-size:13.5px;">Henüz eklenmiş bir kategori bulunmuyor.</p>
+            <a href="/AdminCategory/CreateCategory" class="btn-add" style="margin-top:16px; display:inline-flex;">
+                <i class="bi bi-plus-lg"></i> Yeni Kategori Ekle
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function filterCats() {
+            const q    = document.getElementById('catSearch').value.toLowerCase().trim();
+            const rows = document.querySelectorAll('#catsBody tr');
+            let vis    = 0;
+            rows.forEach(row => {
+                const ok = !q || (row.dataset.name || '').includes(q);
+                row.style.display = ok ? '' : 'none';
+                if (ok) vis++;
+            });
+            document.getElementById('visibleCount').textContent = vis;
+        }
+    </script>
+}

@@ -1,0 +1,352 @@
+﻿@model List<P3ViTourr.Dtos.BookingDtos.ResultBookingDto>
+@{
+    ViewData["Title"] = "Katılımcı Listesi";
+    Layout = "~/Views/Shared/_TourLayout.cshtml";
+
+    var confirmedBookings = Model?.Where(x => x.BookingStatus == "Confirmed" || x.BookingStatus == "Onaylandı").ToList() ?? new List<P3ViTourr.Dtos.BookingDtos.ResultBookingDto>();
+    var tourDates = ViewBag.TourDates as List<DateTime> ?? new List<DateTime>();
+}
+
+@section Styles {
+    <style>
+        .section-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .page-eyebrow {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .page-title {
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background .15s, color .15s, border-color .15s;
+            text-decoration: none;
+        }
+
+            .btn-back:hover {
+                background: var(--surface);
+                color: var(--navy);
+                border-color: #c4cdd9;
+            }
+
+        .btn-export {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #10b981;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s, transform .15s;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+            .btn-export:hover {
+                background: #059669;
+                color: #fff;
+                transform: translateY(-1px);
+            }
+
+        .list-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .table-custom {
+            width: 100%;
+            margin: 0;
+            border-collapse: collapse;
+        }
+
+            .table-custom th {
+                background: #fafbfd;
+                padding: 16px 20px;
+                font-size: 12.5px;
+                font-weight: 600;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                border-bottom: 1px solid var(--border);
+                text-align: left;
+            }
+
+            .table-custom td {
+                padding: 16px 20px;
+                font-size: 14px;
+                color: var(--navy);
+                border-bottom: 1px solid var(--border);
+                vertical-align: middle;
+            }
+
+            .table-custom tr:last-child td {
+                border-bottom: none;
+            }
+
+            .table-custom tr:hover {
+                background: #fafdff;
+            }
+
+        .customer-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .customer-name {
+            font-weight: 600;
+            color: var(--navy);
+            margin: 0;
+        }
+
+        .customer-email {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .tour-badge {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .badge-confirmed {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .empty-state {
+            padding: 40px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+            .empty-state i {
+                font-size: 48px;
+                color: #cbd5e1;
+                margin-bottom: 16px;
+                display: block;
+            }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-action {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            transition: 0.2s;
+            text-decoration: none;
+            border: none;
+        }
+
+        .btn-action-detail {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+            .btn-action-detail:hover {
+                background: #bae6fd;
+                color: #0284c7;
+            }
+
+        .btn-action-cancel {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+            .btn-action-cancel:hover {
+                background: #fecaca;
+                color: #dc2626;
+            }
+
+        .date-filter-select {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--navy);
+            background-color: #fff;
+            outline: none;
+            cursor: pointer;
+        }
+    </style>
+}
+
+<div class="section-header">
+    <div>
+        <p class="page-eyebrow">Rezervasyonlar</p>
+        <h1 class="page-title">@(ViewBag.TourName ?? "Tur") Katılımcıları</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mt-2 mb-0">
+                <li class="breadcrumb-item"><a href="/admin" class="text-muted text-decoration-none">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="/AdminTour/Index" class="text-muted text-decoration-none">Turlar</a></li>
+                <li class="breadcrumb-item active text-muted">Katılımcılar</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="header-actions">
+        @if (tourDates.Count > 0)
+        {
+            <select id="dateFilter" class="date-filter-select" onchange="filterBookings()">
+                <option value="all">Tüm Tarihler</option>
+                @foreach (var d in tourDates)
+                {
+                    <option value="@d.ToString("yyyy-MM-dd")">@d.ToString("dd MMMM yyyy")</option>
+                }
+            </select>
+        }
+
+        @if (confirmedBookings.Count > 0)
+        {
+            <button id="btnExport" class="btn-export">
+                <i class="bi bi-file-earmark-excel-fill"></i> Excel İndir
+            </button>
+        }
+        <a href="/AdminTour/Index" class="btn-back">
+            <i class="bi bi-arrow-left"></i> Listeye Dön
+        </a>
+    </div>
+</div>
+
+<div class="list-card">
+    @if (confirmedBookings.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table-custom" id="bookingTable">
+                <thead>
+                    <tr>
+                        <th>Müşteri Bilgisi</th>
+                        <th>Telefon</th>
+                        <th>Kayıt Tarihi</th>
+                        <th>Tur Başlangıç</th>
+                        <th>Kişi Sayısı</th>
+                        <th>Toplam Tutar</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in confirmedBookings)
+                    {
+                        <tr class="booking-row" data-date="@item.TourStartDate.ToString("yyyy-MM-dd")">
+                            <td>
+                                <div class="customer-info">
+                                    <p class="customer-name">@item.CustomerName</p>
+                                    <p class="customer-email">@item.CustomerEmail</p>
+                                </div>
+                            </td>
+                            <td>@item.CustomerPhone</td>
+                            <td>@item.BookingDate.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@item.TourStartDate.ToString("dd MMMM yyyy")</td>
+                            <td>@item.ParticipantCount Kişi</td>
+                            <td>$@item.TotalPrice</td>
+                            <td>
+                                <span class="tour-badge badge-confirmed">Onaylandı</span>
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <a href="/AdminBooking/BookingDetail/@item.Id" class="btn-action btn-action-detail">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="/AdminBooking/CancelBooking/@item.Id" class="btn-action btn-action-cancel" onclick="return confirm('Bu rezervasyonu iptal etmek istediğinize emin misiniz?');">
+                                        <i class="bi bi-x-lg"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="bi bi-calendar-x"></i>
+            <p>Bu tur için henüz onaylanmış bir kayıt bulunmamaktadır.</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script>
+        function filterBookings() {
+            var dateFilter = document.getElementById('dateFilter');
+            if (!dateFilter) return;
+
+            var selectedDate = dateFilter.value;
+            var rows = document.querySelectorAll('.booking-row');
+
+            for (var i = 0; i < rows.length; i++) {
+                var rowDate = rows[i].getAttribute('data-date');
+                if (selectedDate === 'all' || rowDate === selectedDate) {
+                    rows[i].style.display = '';
+                } else {
+                    rows[i].style.display = 'none';
+                }
+            }
+        }
+
+        var btnExport = document.getElementById('btnExport');
+        if (btnExport) {
+            btnExport.addEventListener('click', function () {
+                var table = document.getElementById('bookingTable');
+                if (table) {
+                    var wb = XLSX.utils.table_to_book(table, { sheet: "Katılımcılar" });
+                    XLSX.writeFile(wb, 'Tur_Katilimcilari.xlsx');
+                }
+            });
+        }
+    </script>
+}

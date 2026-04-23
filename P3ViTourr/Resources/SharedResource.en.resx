@@ -1,0 +1,136 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" />
+							<xsd:attribute name="type" type="xsd:string" />
+							<xsd:attribute name="mimetype" type="xsd:string" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<data name="Home" xml:space="preserve"><value>Home</value></data>
+	<data name="Tours" xml:space="preserve"><value>Tours</value></data>
+	<data name="CulturalTours" xml:space="preserve"><value>Cultural Tours</value></data>
+	<data name="VisaFreeTours" xml:space="preserve"><value>Visa-Free Tours</value></data>
+	<data name="CyprusTours" xml:space="preserve"><value>Cyprus Tours</value></data>
+	<data name="ContactUs" xml:space="preserve"><value>Contact Us</value></data>
+	<data name="BookingNow" xml:space="preserve"><value>Book Now</value></data>
+	<data name="FollowUs" xml:space="preserve"><value>Follow Us</value></data>
+	<data name="Login" xml:space="preserve"><value>Login</value></data>
+	<data name="OurGuides" xml:space="preserve"><value>Our Guides</value></data>
+	<data name="AboutUs" xml:space="preserve"><value>About Us</value></data>
+	<data name="Contact" xml:space="preserve"><value>Contact</value></data>
+	<data name="FooterDesc" xml:space="preserve"><value>We offer safe and comfortable travel experiences for you to explore the world. With our professional team, we consider every detail for you to collect unforgettable memories.</value></data>
+	<data name="Address" xml:space="preserve"><value>Antalya/Turkey</value></data>
+	<data name="Corporate" xml:space="preserve"><value>Corporate</value></data>
+	<data name="Gallery" xml:space="preserve"><value>Gallery</value></data>
+	<data name="Team" xml:space="preserve"><value>Our Team</value></data>
+	<data name="Blog" xml:space="preserve"><value>Blog Posts</value></data>
+	<data name="Newsletter" xml:space="preserve"><value>Newsletter</value></data>
+	<data name="EmailPlaceholder" xml:space="preserve"><value>Enter your email address</value></data>
+	<data name="PrivacyAccept" xml:space="preserve"><value>I accept all terms and privacy policy</value></data>
+	<data name="AllRightsReserved" xml:space="preserve"><value>All rights reserved</value></data>
+	<data name="PageTitle" xml:space="preserve"><value>ViTour - Tours and Travel</value></data>
+	<data name="CurrentTours" xml:space="preserve"><value>Current Tours</value></data>
+	<data name="Locations" xml:space="preserve"><value>Locations</value></data>
+	<data name="AllDestinations" xml:space="preserve"><value>All Destinations</value></data>
+	<data name="Type" xml:space="preserve"><value>Type</value></data>
+	<data name="Category" xml:space="preserve"><value>Category</value></data>
+	<data name="AllCategories" xml:space="preserve"><value>All Categories</value></data>
+	<data name="BookingType" xml:space="preserve"><value>Booking Type</value></data>
+	<data name="Duration" xml:space="preserve"><value>Duration</value></data>
+	<data name="AnyDuration" xml:space="preserve"><value>Any Duration</value></data>
+	<data name="Guests" xml:space="preserve"><value>Guests</value></data>
+	<data name="SearchBtn" xml:space="preserve"><value>Search</value></data>
+	<data name="Search" xml:space="preserve"><value>Search</value></data>
+	<data name="FilterPrice" xml:space="preserve"><value>Filter By Price</value></data>
+	<data name="MaxPrice" xml:space="preserve"><value>Max Price</value></data>
+	<data name="PriceLbl" xml:space="preserve"><value>Price:</value></data>
+	<data name="DurOpt1" xml:space="preserve"><value>2-4 days tour</value></data>
+	<data name="DurOpt2" xml:space="preserve"><value>3-6 days tour</value></data>
+	<data name="DurOpt3" xml:space="preserve"><value>4-8 days tour</value></data>
+	<data name="DurOpt4" xml:space="preserve"><value>5-10 days tour</value></data>
+	<data name="Month" xml:space="preserve"><value>Month</value></data>
+	<data name="Month1" xml:space="preserve"><value>1 Month</value></data>
+	<data name="Month2" xml:space="preserve"><value>2 Month</value></data>
+	<data name="Month3" xml:space="preserve"><value>3 Month</value></data>
+	<data name="Any" xml:space="preserve"><value>Any</value></data>
+	<data name="ChkCreditCard" xml:space="preserve"><value>Accepts Credit Cards</value></data>
+	<data name="ChkParking" xml:space="preserve"><value>Car Parking</value></data>
+	<data name="ChkCoupons" xml:space="preserve"><value>Free Coupons</value></data>
+	<data name="ChkLaundry" xml:space="preserve"><value>Laundry Service</value></data>
+	<data name="ChkOutdoor" xml:space="preserve"><value>Outdoor Seating</value></data>
+	<data name="ChkReservations" xml:space="preserve"><value>Reservations</value></data>
+	<data name="ChkRestaurant" xml:space="preserve"><value>Restaurant</value></data>
+	<data name="ChkSmoking" xml:space="preserve"><value>Smoking Allowed</value></data>
+	<data name="Showing" xml:space="preserve"><value>Showing:</value></data>
+	<data name="ToursFound" xml:space="preserve"><value>Tours Found</value></data>
+	<data name="NewestFirst" xml:space="preserve"><value>Newest First</value></data>
+	<data name="Featured" xml:space="preserve"><value>Featured</value></data>
+	<data name="PopularRoute" xml:space="preserve"><value>Popular Route</value></data>
+	<data name="SeeReviews" xml:space="preserve"><value>See Reviews</value></data>
+	<data name="Days" xml:space="preserve"><value>Days</value></data>
+	<data name="Capacity" xml:space="preserve"><value>Capacity</value></data>
+	<data name="Examine" xml:space="preserve"><value>Details</value></data>
+	<data name="AffordableTours" xml:space="preserve"><value>Affordable Tours</value></data>
+	<data name="TourPackages" xml:space="preserve"><value>Tour Packages</value></data>
+	<data name="TourDetail" xml:space="preserve"><value>Tour Detail</value></data>
+	<data name="BookThisTour" xml:space="preserve"><value>Book This Tour</value></data>
+	<data name="FullName" xml:space="preserve"><value>Full Name</value></data>
+	<data name="EmailAddress" xml:space="preserve"><value>Email Address</value></data>
+	<data name="PhoneNumber" xml:space="preserve"><value>Phone Number</value></data>
+	<data name="NumberOfPeople" xml:space="preserve"><value>Number of People</value></data>
+	<data name="Total" xml:space="preserve"><value>Total</value></data>
+	<data name="CompleteReservation" xml:space="preserve"><value>Complete Reservation</value></data>
+	<data name="BookWithConfidence" xml:space="preserve"><value>Book with Confidence</value></data>
+	<data name="Support24_7" xml:space="preserve"><value>24/7 Support</value></data>
+	<data name="TravelInsurance" xml:space="preserve"><value>Travel Insurance</value></data>
+	<data name="Information" xml:space="preserve"><value>Information</value></data>
+	<data name="TourPlan" xml:space="preserve"><value>Tour Plan</value></data>
+	<data name="Reviews" xml:space="preserve"><value>Reviews</value></data>
+	<data name="Person" xml:space="preserve"><value>Person</value></data>
+	<data name="Description" xml:space="preserve"><value>Description</value></data>
+	<data name="NoDescription" xml:space="preserve"><value>No description available.</value></data>
+	<data name="DailyTourPlan" xml:space="preserve"><value>Daily Tour Plan</value></data>
+	<data name="TravelerReviews" xml:space="preserve"><value>Traveler Reviews</value></data>
+	<data name="NoReviewsYet" xml:space="preserve"><value>No reviews yet. Be the first to review!</value></data>
+	<data name="LeaveAReview" xml:space="preserve"><value>Leave a Review</value></data>
+	<data name="YourName" xml:space="preserve"><value>Your Name</value></data>
+	<data name="5_Excellent" xml:space="preserve"><value>5 - Excellent</value></data>
+	<data name="4_VeryGood" xml:space="preserve"><value>4 - Very Good</value></data>
+	<data name="3_Good" xml:space="preserve"><value>3 - Good</value></data>
+	<data name="2_Bad" xml:space="preserve"><value>2 - Bad</value></data>
+	<data name="1_Terrible" xml:space="preserve"><value>1 - Terrible</value></data>
+	<data name="YourComment" xml:space="preserve"><value>Your comment...</value></data>
+	<data name="SubmitReview" xml:space="preserve"><value>Submit Review</value></data>
+	<data name="AvailableDates" xml:space="preserve"><value>Available Dates</value></data>
+	<data name="NoAvailableDates" xml:space="preserve"><value>No Available Dates</value></data>
+	<data name="SelectTourDate" xml:space="preserve"><value>Select Tour Date</value></data>
+	<data name="ChooseDate" xml:space="preserve"><value>Choose Date</value></data>
+	<data name="Left" xml:space="preserve"><value>Left</value></data>
+	<data name="Examine" xml:space="preserve"><value>Examine</value></data>
+</root>

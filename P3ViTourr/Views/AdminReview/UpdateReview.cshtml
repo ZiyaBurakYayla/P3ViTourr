@@ -1,0 +1,193 @@
+﻿@model P3ViTourr.Dtos.ReviewDtos.GetByIdReviewDto
+
+@{
+    ViewData["Title"] = "Yorum İncele";
+    Layout = "~/Views/Shared/_TourLayout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .form-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .comment-box {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            font-style: italic;
+            color: var(--navy);
+            border: 1px solid var(--border);
+            min-height: 100px;
+            position: relative;
+        }
+
+            .comment-box::before {
+                content: '"';
+                font-size: 50px;
+                color: #e2e8f0;
+                position: absolute;
+                top: 0;
+                left: 10px;
+                font-family: serif;
+            }
+
+        .rating-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #eee;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .rating-stars {
+            color: #f59e0b;
+        }
+
+        .ai-alert {
+            background: #fff1f2;
+            border: 1px solid #fda4af;
+            color: #9f1239;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-save {
+            background: var(--success);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            width: 100%;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+            .btn-save:hover {
+                background: #059669;
+                transform: translateY(-1px);
+            }
+
+        .info-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            display: block;
+        }
+    </style>
+}
+
+<div class="mb-4 d-flex align-items-center justify-content-between">
+    <h1 class="h3 fw-bold text-dark">Yorum Detayı</h1>
+    <a href="/AdminReview/Index" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Listeye Dön</a>
+</div>
+
+<form method="post" action="/AdminReview/UpdateReview">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="form-card">
+                @if (Model.IsToxic)
+                {
+                    <div class="ai-alert">
+                        <i class="bi bi-robot fs-3"></i>
+                        <div>
+                            <div class="fw-bold">Yapay Zeka Uyarısı</div>
+                            <div class="small">OpenAI bu yorumda uygunsuz içerik tespit etti.</div>
+                        </div>
+                    </div>
+                }
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <span class="info-label">Müşteri</span>
+                        <span class="fw-bold text-dark">@Model.CustomerName</span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="info-label">Tur</span>
+                        <span class="fw-bold text-primary">@ViewBag.TourName</span>
+                    </div>
+                </div>
+
+                <span class="info-label mb-2">Yorum İçeriği</span>
+                <div class="comment-box">
+                    <div class="ms-3">@Model.Comment</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="form-card">
+                <h6 class="fw-bold mb-3 border-bottom pb-2">Puanlama Özeti</h6>
+
+                @if (Model.GuideRating > 0)
+                {
+                    <div class="rating-item">
+                        <span>Rehber</span>
+                        <span class="rating-stars">
+                            @for (int i = 0; i < Model.GuideRating; i++)
+                            {
+                                <i class="bi bi-star-fill"></i>
+                            }
+                        </span>
+                    </div>
+                    <div class="rating-item">
+                        <span>Konfor</span>
+                        <span class="rating-stars">
+                            @for (int i = 0; i < Model.ComfortRating; i++)
+                            {
+                                <i class="bi bi-star-fill"></i>
+                            }
+                        </span>
+                    </div>
+                    <div class="rating-item">
+                        <span>Lokasyon</span>
+                        <span class="rating-stars">
+                            @for (int i = 0; i < Model.LocationRating; i++)
+                            {
+                                <i class="bi bi-star-fill"></i>
+                            }
+                        </span>
+                    </div>
+                    <div class="rating-item">
+                        <span>Hizmet</span>
+                        <span class="rating-stars">
+                            @for (int i = 0; i < Model.ServiceRating; i++)
+                            {
+                                <i class="bi bi-star-fill"></i>
+                            }
+                        </span>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-light border text-muted small text-center p-2 mb-0">
+                        Eski yorum. Detaylı puanlama bilgisi yok.
+                    </div>
+                }
+
+                <div class="mt-4 pt-3 border-top">
+                    <div class="form-check form-switch mb-4">
+                        <input class="form-check-input" type="checkbox" id="IsApproved" name="IsApproved" value="true" @(Model.IsApproved ? "checked" : "")>
+                        <label class="form-check-label fw-bold" for="IsApproved">Sitede Yayınla</label>
+                    </div>
+                    <button type="submit" class="btn-save">Değişiklikleri Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

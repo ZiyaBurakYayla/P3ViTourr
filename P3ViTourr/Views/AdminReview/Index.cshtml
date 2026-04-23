@@ -1,0 +1,597 @@
+﻿@using P3ViTourr.Dtos.TourDtos
+@model List<P3ViTourr.Dtos.ReviewDtos.ResultReviewDto>
+@{
+    ViewData["Title"] = "Değerlendirmeler";
+    Layout = "~/Views/Shared/_TourLayout.cshtml";
+    var tours = ViewBag.Tours as List<ResultTourDto> ?? new();
+}
+
+@section Styles {
+    <style>
+        /* ── HEADER ── */
+        .reviews-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .reviews-header-left .eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .reviews-header-left .page-title {
+            margin: 0;
+        }
+
+        /* ── STATS ── */
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px;
+            box-shadow: var(--sh-sm);
+            font-size: 13px;
+        }
+
+            .stat-pill i {
+                font-size: 15px;
+                color: var(--accent);
+            }
+
+            .stat-pill .val {
+                font-weight: 700;
+                color: var(--navy);
+            }
+
+            .stat-pill .lbl {
+                color: var(--text-muted);
+            }
+
+        /* ── CARD ── */
+        .reviews-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--sh-sm);
+            overflow: hidden;
+        }
+
+        /* Filter row */
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            background: #fafbfd;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-wrap-sm {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 12px;
+        }
+
+            .search-wrap-sm i {
+                color: var(--text-muted);
+                font-size: 13px;
+            }
+
+            .search-wrap-sm input {
+                border: none;
+                outline: none;
+                font-family: 'DM Sans', sans-serif;
+                font-size: 12.5px;
+                width: 160px;
+                color: var(--text-main);
+            }
+
+        .filter-row select {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12.5px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 12px;
+            color: var(--text-main);
+            background: #fff;
+            outline: none;
+            cursor: pointer;
+        }
+
+            .filter-row select:focus {
+                border-color: var(--accent);
+            }
+
+        .filter-count {
+            margin-left: auto;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+            .filter-count span {
+                font-weight: 700;
+                color: var(--navy);
+            }
+
+        /* ── TABLE ── */
+        .reviews-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .reviews-table thead th {
+                background: var(--surface);
+                padding: 13px 18px;
+                font-size: 11px;
+                font-weight: 700;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                border-bottom: 1px solid var(--border);
+                text-align: left;
+                white-space: nowrap;
+            }
+
+            .reviews-table tbody tr {
+                border-bottom: 1px solid rgba(0,0,0,.05);
+                transition: background .12s;
+                animation: rowSlide .35s ease both;
+            }
+
+                .reviews-table tbody tr:last-child {
+                    border-bottom: none;
+                }
+
+                .reviews-table tbody tr:hover {
+                    background: rgba(26,107,74,.025);
+                }
+
+        @@keyframes rowSlide {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reviews-table tbody td {
+            padding: 14px 18px;
+            font-size: 13.5px;
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        /* Customer cell */
+        .customer-cell {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .customer-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), #2d9966);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .customer-name {
+            font-weight: 600;
+            font-size: 13.5px;
+            color: var(--navy);
+            display: block;
+        }
+
+        .tour-name-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Comment */
+        .comment-text {
+            font-size: 13px;
+            color: var(--text-muted);
+            max-width: 260px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-style: italic;
+        }
+
+        /* Star ratings */
+        .star-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .star-val {
+            font-family: 'Instrument Serif', serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--navy);
+        }
+
+        .stars {
+            color: #f59e0b;
+            font-size: 12px;
+            display: flex;
+            gap: 1px;
+        }
+
+        .star-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sub-item {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+            .sub-item i {
+                color: var(--accent);
+                font-size: 11px;
+            }
+
+        /* Date */
+        .date-cell {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--navy);
+        }
+
+            .date-cell small {
+                display: block;
+                font-size: 11.5px;
+                color: var(--text-muted);
+                font-weight: 400;
+                margin-top: 1px;
+            }
+
+        /* Status */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .status-approved {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-pending {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .status-toxic {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        /* Actions */
+        .action-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-act {
+            width: 33px;
+            height: 33px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background .15s, transform .15s;
+            text-decoration: none;
+        }
+
+            .btn-act:hover {
+                transform: translateY(-2px);
+            }
+
+        .btn-view {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+            .btn-view:hover {
+                background: #bae6fd;
+            }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+            .btn-delete:hover {
+                background: #fecaca;
+            }
+
+        /* Empty */
+        .empty-state {
+            text-align: center;
+            padding: 64px 24px;
+            color: var(--text-muted);
+        }
+
+            .empty-state i {
+                font-size: 48px;
+                display: block;
+                margin-bottom: 14px;
+                opacity: .3;
+            }
+
+            .empty-state h4 {
+                font-family: 'Instrument Serif', serif;
+                font-size: 22px;
+                color: var(--navy);
+                margin-bottom: 6px;
+            }
+    </style>
+}
+
+@{
+    int total = Model?.Count ?? 0;
+    int approved = Model?.Count(x => x.IsApproved && !x.IsToxic) ?? 0;
+    int pending = Model?.Count(x => !x.IsApproved && !x.IsToxic) ?? 0;
+    int toxic = Model?.Count(x => x.IsToxic) ?? 0;
+    double globalAvg = (Model != null && Model.Any(x => x.GuideRating > 0))
+        ? Model.Where(x => x.GuideRating > 0)
+               .Average(x => (x.GuideRating + x.ComfortRating + x.LocationRating + x.ServiceRating) / 4.0)
+        : 0;
+}
+
+<!-- Header -->
+<div class="reviews-header">
+    <div class="reviews-header-left">
+        <p class="eyebrow">Yorum Yönetimi</p>
+        <h1 class="page-title">Müşteri Değerlendirmeleri</h1>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-bar">
+    <div class="stat-pill">
+        <i class="bi bi-chat-square-text-fill"></i>
+        <span class="val">@total</span>
+        <span class="lbl">Toplam Yorum</span>
+    </div>
+    <div class="stat-pill">
+        <i class="bi bi-check-circle-fill" style="color:#10b981;"></i>
+        <span class="val">@approved</span>
+        <span class="lbl">Yayında</span>
+    </div>
+    <div class="stat-pill">
+        <i class="bi bi-clock-fill" style="color:#f59e0b;"></i>
+        <span class="val">@pending</span>
+        <span class="lbl">Bekliyor</span>
+    </div>
+    <div class="stat-pill">
+        <i class="bi bi-robot" style="color:#ef4444;"></i>
+        <span class="val">@toxic</span>
+        <span class="lbl">AI Engelledi</span>
+    </div>
+    <div class="stat-pill">
+        <i class="bi bi-star-fill" style="color:#f59e0b;"></i>
+        <span class="val">@globalAvg.ToString("0.0")</span>
+        <span class="lbl">Ortalama Puan</span>
+    </div>
+</div>
+
+<!-- Kart -->
+<div class="reviews-card">
+    @if (Model != null && Model.Any())
+    {
+        <div class="filter-row">
+            <div class="search-wrap-sm">
+                <i class="bi bi-search"></i>
+                <input type="text" id="reviewSearch" placeholder="Müşteri / tur ara…" oninput="filterReviews()">
+            </div>
+            <select id="filterStatus" onchange="filterReviews()">
+                <option value="">Tüm Durumlar</option>
+                <option value="approved">Yayında</option>
+                <option value="pending">Bekliyor</option>
+                <option value="toxic">AI Engelledi</option>
+            </select>
+            <div class="filter-count">
+                <span id="visibleCount">@total</span> / @total yorum
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="reviews-table">
+                <thead>
+                    <tr>
+                        <th>Müşteri / Tur</th>
+                        <th>Yorum</th>
+                        <th>Puan</th>
+                        <th>Tarih</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody id="reviewsBody">
+                    @foreach (var item in Model)
+                    {
+                        var tour = tours.FirstOrDefault(x => x.Id == item.TourId);
+                        var tourName = tour?.Title?.ContainsKey("tr") == true ? tour.Title["tr"] : "—";
+                        var initial = item.CustomerName?.Substring(0, 1).ToUpper() ?? "?";
+
+                        double avg = item.GuideRating > 0
+                        ? (item.GuideRating + item.ComfortRating + item.LocationRating + item.ServiceRating) / 4.0
+                        : 0;
+
+                        var statusKey = item.IsToxic ? "toxic" : item.IsApproved ? "approved" : "pending";
+
+                        <tr data-name="@item.CustomerName?.ToLower()" data-tour="@tourName.ToLower()" data-status="@statusKey">
+                            <td>
+                                <div class="customer-cell">
+                                    <div class="customer-avatar">@initial</div>
+                                    <div>
+                                        <span class="customer-name">@item.CustomerName</span>
+                                        <span class="tour-name-sub">
+                                            <i class="bi bi-map" style="font-size:11px;"></i> @tourName
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="comment-text" title="@item.Comment">
+                                    "@item.Comment"
+                                </div>
+                            </td>
+                            <td>
+                                @if (avg > 0)
+                                {
+                                    <div class="star-row">
+                                        <span class="star-val">@avg.ToString("0.0")</span>
+                                        <div class="stars">
+                                            @for (int s = 1; s <= 5; s++)
+                                            {
+                                                <i class="bi @(s <= Math.Round(avg) ? "bi-star-fill" : "bi-star")"></i>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="star-sub">
+                                        <span class="sub-item"><i class="bi bi-person-badge"></i> @item.GuideRating</span>
+                                        <span class="sub-item"><i class="bi bi-house"></i> @item.ComfortRating</span>
+                                        <span class="sub-item"><i class="bi bi-geo-alt"></i> @item.LocationRating</span>
+                                        <span class="sub-item"><i class="bi bi-award"></i> @item.ServiceRating</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span style="color:var(--text-muted); font-size:12px;">—</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="date-cell">
+                                    @item.CreatedDate.ToString("dd MMM yyyy")
+                                    <small>@item.CreatedDate.ToString("HH:mm")</small>
+                                </div>
+                            </td>
+                            <td>
+                                @if (item.IsToxic)
+                                {
+                                    <span class="status-badge status-toxic">
+                                        <i class="bi bi-robot"></i> AI Engelledi
+                                    </span>
+                                }
+                                else if (item.IsApproved)
+                                {
+                                    <span class="status-badge status-approved">
+                                        <i class="bi bi-check-circle-fill"></i> Yayında
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-pending">
+                                        <i class="bi bi-clock-fill"></i> Bekliyor
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <a href="/AdminReview/UpdateReview/@item.Id"
+                                       class="btn-act btn-view" title="Detay / Düzenle">
+                                        <i class="bi bi-eye-fill"></i>
+                                    </a>
+                                    <a href="/AdminReview/DeleteReview/@item.Id"
+                                       class="btn-act btn-delete" title="Sil"
+                                       onclick="return confirm('Bu yorumu silmek istediğinize emin misiniz?')">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="bi bi-chat-square-x"></i>
+            <h4>Yorum Bulunamadı</h4>
+            <p style="font-size:13.5px;">Henüz müşteri değerlendirmesi bulunmuyor.</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function filterReviews() {
+            const q      = document.getElementById('reviewSearch').value.toLowerCase().trim();
+            const status = document.getElementById('filterStatus').value;
+            const rows   = document.querySelectorAll('#reviewsBody tr');
+            let vis = 0;
+
+            rows.forEach(row => {
+                const name    = row.dataset.name  || '';
+                const tour    = row.dataset.tour  || '';
+                const rowStat = row.dataset.status || '';
+                const ok = (!q || name.includes(q) || tour.includes(q)) && (!status || rowStat === status);
+                row.style.display = ok ? '' : 'none';
+                if (ok) vis++;
+            });
+
+            document.getElementById('visibleCount').textContent = vis;
+        }
+    </script>
+}

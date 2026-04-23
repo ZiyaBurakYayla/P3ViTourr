@@ -1,0 +1,241 @@
+﻿<style>
+    /* ── OVERFLOW FIX ── */
+    html, body {
+        overflow-x: hidden !important;
+        max-width: 100% !important;
+    }
+
+    #header,
+    .main-header,
+    .header-top,
+    .header-lower {
+        overflow-x: hidden !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        left: 0 !important;
+        right: 0 !important;
+        position: relative;
+    }
+
+    /* header-fixed class'ı ile fixed position alan elementler */
+    .header-fixed .main-header,
+    .header-fixed #header,
+    .header-fixed .header-lower {
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .header-top-wrap {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 16px !important;
+        box-sizing: border-box !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+
+    .tf-container.full {
+        max-width: 100% !important;
+        padding: 0 16px !important;
+        box-sizing: border-box !important;
+    }
+
+    .inner-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    @@media (max-width: 991px) {
+        .header-top
+
+    {
+        display: none !important;
+    }
+
+    .nav-outer {
+        display: none !important;
+    }
+
+    .inner-container {
+        padding: 0 12px !important;
+        height: 60px !important;
+    }
+
+    .logo-box .logo a img {
+        height: 34px !important;
+        width: auto !important;
+    }
+
+    .mobile-nav-toggler {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: rgba(26,107,74,.08);
+        color: #1a6b4a;
+        font-size: 20px;
+        cursor: pointer;
+        order: -1;
+        flex-shrink: 0;
+    }
+
+    .header-account {
+        gap: 4px !important;
+        flex-shrink: 0 !important;
+    }
+
+        .header-account .nice-select {
+            min-width: 52px !important;
+            font-size: 11.5px !important;
+            padding: 0 18px 0 6px !important;
+            height: 30px !important;
+            line-height: 28px !important;
+        }
+
+    }
+
+    @@media (max-width: 480px) {
+        .header-account .currency
+
+    {
+        display: none !important;
+    }
+
+    .header-account .language .nice-select .current {
+        font-size: 11px !important;
+    }
+
+    }
+</style>
+
+@using Microsoft.AspNetCore.Localization
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<P3ViTourr.SharedResource> L
+@{
+    var currentLang = System.Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName;
+    var currentCurrency = Context.Request.Cookies["SelectedCurrency"] ?? "TRY";
+}
+
+<header class="main-header flex">
+    <div id="header">
+        <div class="header-top">
+            <div class="header-top-wrap flex-two">
+                <div class="header-top-right">
+                    <ul class="flex-three">
+                        <li class="flex-three"><i class="icon-day"></i><span>@DateTime.Now.ToString("dd.MM.yyyy")</span></li>
+                        <li class="flex-three"><i class="icon-mail"></i><span>support@vitour.com</span></li>
+                        <li class="flex-three"><i class="icon-phone"></i><span>+90 500 400 30 20</span></li>
+                    </ul>
+                </div>
+                <div class="header-top-left flex-two">
+                    <a href="#" class="booking"><i class="icon-19"></i><span>@L["BookingNow"]</span></a>
+                    <div class="follow-social flex-two">
+                        <span>@L["FollowUs"] :</span>
+                        <ul class="flex-two">
+                            <li><a href="#"><i class="icon-icon-2"></i></a></li>
+                            <li><a href="#"><i class="icon-icon_03"></i></a></li>
+                            <li><a href="#"><i class="icon-x"></i></a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="header-lower">
+            <div class="tf-container full">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="inner-container flex justify-space align-center">
+                            <div class="mobile-nav-toggler mobie-mt mobile-button"><i class="icon-Vector3"></i></div>
+                            <div class="logo-box">
+                                <div class="logo">
+                                    <a href="/"><img src="~/vitour/assets/images/logo.png" alt="Logo"></a>
+                                </div>
+                            </div>
+                            <div class="nav-outer flex align-center">
+                                <nav class="main-menu show navbar-expand-md">
+                                    <div class="navbar-collapse collapse clearfix" id="navbarSupportedContent">
+                                        <ul class="navigation clearfix">
+                                            <li><a href="/Default/Index">@L["Home"]</a></li>
+                                            <li class="current"><a href="/Default/Index#tours-section">@L["Tours"]</a></li>
+                                            <li><a href="#">@L["CulturalTours"]</a></li>
+                                            <li><a href="/Default/Index?filter=affordable#tours-section">@L["AffordableTours"]</a></li>
+                                            <li><a href="/Default/Index#footer-section">@L["ContactUs"]</a></li>
+                                        </ul>
+                                    </div>
+                                </nav>
+                            </div>
+                            <div class="header-account flex align-center">
+                                <div class="language">
+                                    <div class="nice-select" tabindex="0">
+                                        <img src="~/vitour/assets/images/page/language.svg" alt="">
+                                        <span class="current">@(currentLang == "tr" ? "Türkçe" : "English")</span>
+                                        <ul class="list">
+                                            <li onclick="changeLanguage('en')" class="option @(currentLang == "en" ? "selected" : "")"><img src="~/vitour/assets/images/page/language.svg" alt="">English</li>
+                                            <li onclick="changeLanguage('tr')" class="option @(currentLang == "tr" ? "selected" : "")"><img src="~/vitour/assets/images/page/language.svg" alt="">Türkçe</li>
+                                        </ul>
+                                    </div>
+                                    <form id="cultureForm" action="/Default/ChangeLanguage" method="post" style="display:none;">
+                                        <input type="hidden" name="culture" id="cultureInput" value="" />
+                                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                    </form>
+                                </div>
+
+                                <div class="currency">
+                                    <div class="nice-select" tabindex="0">
+                                        <span class="current">@currentCurrency</span>
+                                        <ul class="list">
+                                            <li onclick="changeCurrencyUI('TRY')" class="option @(currentCurrency == "TRY" ? "selected" : "")">TRY</li>
+                                            <li onclick="changeCurrencyUI('USD')" class="option @(currentCurrency == "USD" ? "selected" : "")">USD</li>
+                                            <li onclick="changeCurrencyUI('EUR')" class="option @(currentCurrency == "EUR" ? "selected" : "")">EUR</li>
+                                        </ul>
+                                    </div>
+                                    <form id="currencyForm" action="/Default/ChangeCurrency" method="post" style="display:none;">
+                                        <input type="hidden" name="currency" id="currencyInput" value="" />
+                                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <img src="~/vitour/assets/images/page/fl1.png" alt="" class="fly-ab">
+        </div>
+    </div>
+</header>
+
+<script>
+    function changeLanguage(lang) {
+        document.getElementById('cultureInput').value = lang;
+        document.getElementById('cultureForm').submit();
+    }
+
+    function changeCurrencyUI(currency) {
+        document.getElementById('currencyInput').value = currency;
+        document.getElementById('currencyForm').submit();
+    }
+
+    // Header genişlik fix — app.css 100vw override
+    (function fixHeaderWidth() {
+        var els = [
+            document.querySelector('.header-top'),
+            document.querySelector('.header-lower'),
+            document.querySelector('#header'),
+            document.querySelector('.main-header')
+        ];
+        els.forEach(function(el) {
+            if (!el) return;
+            el.style.setProperty('width', '100%', 'important');
+            el.style.setProperty('max-width', '100%', 'important');
+            el.style.setProperty('left', '0', 'important');
+            el.style.setProperty('right', '0', 'important');
+            el.style.setProperty('box-sizing', 'border-box', 'important');
+        });
+    })();
+</script>

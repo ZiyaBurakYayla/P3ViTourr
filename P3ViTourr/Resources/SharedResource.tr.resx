@@ -1,0 +1,136 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" />
+							<xsd:attribute name="type" type="xsd:string" />
+							<xsd:attribute name="mimetype" type="xsd:string" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<data name="Home" xml:space="preserve"><value>Ana Sayfa</value></data>
+	<data name="Tours" xml:space="preserve"><value>Tur Paketleri</value></data>
+	<data name="CulturalTours" xml:space="preserve"><value>Kültür Turları</value></data>
+	<data name="VisaFreeTours" xml:space="preserve"><value>Vizesiz Turlar</value></data>
+	<data name="CyprusTours" xml:space="preserve"><value>Kıbrıs Turları</value></data>
+	<data name="ContactUs" xml:space="preserve"><value>İletişim</value></data>
+	<data name="BookingNow" xml:space="preserve"><value>Rezervasyon Yap</value></data>
+	<data name="FollowUs" xml:space="preserve"><value>Bizi Takip Edin</value></data>
+	<data name="Login" xml:space="preserve"><value>Giriş Yap</value></data>
+	<data name="OurGuides" xml:space="preserve"><value>Rehberlerimiz</value></data>
+	<data name="AboutUs" xml:space="preserve"><value>Hakkımızda</value></data>
+	<data name="Contact" xml:space="preserve"><value>Bize Yazın</value></data>
+	<data name="FooterDesc" xml:space="preserve"><value>Dünyayı keşfetmeniz için güvenli ve konforlu seyahat deneyimleri sunuyoruz. Profesyonel ekibimizle, unutulmaz anılar biriktirmeniz için her detayı düşünüyoruz.</value></data>
+	<data name="Address" xml:space="preserve"><value>Antalya/Türkiye</value></data>
+	<data name="Corporate" xml:space="preserve"><value>Kurumsal</value></data>
+	<data name="Gallery" xml:space="preserve"><value>Galeri</value></data>
+	<data name="Team" xml:space="preserve"><value>Ekibimiz</value></data>
+	<data name="Blog" xml:space="preserve"><value>Blog Yazıları</value></data>
+	<data name="Newsletter" xml:space="preserve"><value>Bülten Aboneliği</value></data>
+	<data name="EmailPlaceholder" xml:space="preserve"><value>E-Posta adresinizi giriniz</value></data>
+	<data name="PrivacyAccept" xml:space="preserve"><value>Tüm şartlar ve gizlilik politikanızı kabul ediyorum</value></data>
+	<data name="AllRightsReserved" xml:space="preserve"><value>Tüm hakları saklıdır</value></data>
+	<data name="PageTitle" xml:space="preserve"><value>ViTour - Tur ve Seyahat</value></data>
+	<data name="CurrentTours" xml:space="preserve"><value>Güncel Turlar</value></data>
+	<data name="Locations" xml:space="preserve"><value>Lokasyonlar</value></data>
+	<data name="AllDestinations" xml:space="preserve"><value>Tüm Destinasyonlar</value></data>
+	<data name="Type" xml:space="preserve"><value>Tür</value></data>
+	<data name="Category" xml:space="preserve"><value>Kategori</value></data>
+	<data name="AllCategories" xml:space="preserve"><value>Tüm Kategoriler</value></data>
+	<data name="BookingType" xml:space="preserve"><value>Rezervasyon Türü</value></data>
+	<data name="Duration" xml:space="preserve"><value>Süre</value></data>
+	<data name="AnyDuration" xml:space="preserve"><value>Fark Etmez</value></data>
+	<data name="Guests" xml:space="preserve"><value>Misafir Sayısı</value></data>
+	<data name="SearchBtn" xml:space="preserve"><value>Ara</value></data>
+	<data name="Search" xml:space="preserve"><value>Ara</value></data>
+	<data name="FilterPrice" xml:space="preserve"><value>Fiyata Göre Filtrele</value></data>
+	<data name="MaxPrice" xml:space="preserve"><value>Maks Fiyat</value></data>
+	<data name="PriceLbl" xml:space="preserve"><value>Fiyat:</value></data>
+	<data name="DurOpt1" xml:space="preserve"><value>2-4 günlük tur</value></data>
+	<data name="DurOpt2" xml:space="preserve"><value>3-6 günlük tur</value></data>
+	<data name="DurOpt3" xml:space="preserve"><value>4-8 günlük tur</value></data>
+	<data name="DurOpt4" xml:space="preserve"><value>5-10 günlük tur</value></data>
+	<data name="Month" xml:space="preserve"><value>Ay</value></data>
+	<data name="Month1" xml:space="preserve"><value>1 Ay</value></data>
+	<data name="Month2" xml:space="preserve"><value>2 Ay</value></data>
+	<data name="Month3" xml:space="preserve"><value>3 Ay</value></data>
+	<data name="Any" xml:space="preserve"><value>Tümü</value></data>
+	<data name="ChkCreditCard" xml:space="preserve"><value>Kredi Kartı Geçerli</value></data>
+	<data name="ChkParking" xml:space="preserve"><value>Otopark</value></data>
+	<data name="ChkCoupons" xml:space="preserve"><value>Ücretsiz Kuponlar</value></data>
+	<data name="ChkLaundry" xml:space="preserve"><value>Çamaşırhane Hizmeti</value></data>
+	<data name="ChkOutdoor" xml:space="preserve"><value>Açık Oturma Alanı</value></data>
+	<data name="ChkReservations" xml:space="preserve"><value>Rezervasyon</value></data>
+	<data name="ChkRestaurant" xml:space="preserve"><value>Restoran</value></data>
+	<data name="ChkSmoking" xml:space="preserve"><value>Sigara İçilebilir</value></data>
+	<data name="Showing" xml:space="preserve"><value>Gösteriliyor:</value></data>
+	<data name="ToursFound" xml:space="preserve"><value>Tur Bulundu</value></data>
+	<data name="NewestFirst" xml:space="preserve"><value>Önce En Yeniler</value></data>
+	<data name="Featured" xml:space="preserve"><value>Öne Çıkan</value></data>
+	<data name="PopularRoute" xml:space="preserve"><value>Popüler Rota</value></data>
+	<data name="SeeReviews" xml:space="preserve"><value>Değerlendirmeleri Gör</value></data>
+	<data name="Days" xml:space="preserve"><value>Gün</value></data>
+	<data name="Capacity" xml:space="preserve"><value>Kapasite</value></data>
+	<data name="Examine" xml:space="preserve"><value>İncele</value></data>
+	<data name="AffordableTours" xml:space="preserve"><value>Uygun Turlar</value></data>
+	<data name="TourPackages" xml:space="preserve"><value>Tur Paketleri</value></data>
+	<data name="TourDetail" xml:space="preserve"><value>Tur Detayı</value></data>
+	<data name="BookThisTour" xml:space="preserve"><value>Bu Turu Rezerve Et</value></data>
+	<data name="FullName" xml:space="preserve"><value>Adınız Soyadınız</value></data>
+	<data name="EmailAddress" xml:space="preserve"><value>E-Posta Adresi</value></data>
+	<data name="PhoneNumber" xml:space="preserve"><value>Telefon Numarası</value></data>
+	<data name="NumberOfPeople" xml:space="preserve"><value>Kişi Sayısı</value></data>
+	<data name="Total" xml:space="preserve"><value>Toplam</value></data>
+	<data name="CompleteReservation" xml:space="preserve"><value>Rezervasyonu Tamamla</value></data>
+	<data name="BookWithConfidence" xml:space="preserve"><value>Güvenle Rezerve Edin</value></data>
+	<data name="Support24_7" xml:space="preserve"><value>7/24 Destek</value></data>
+	<data name="TravelInsurance" xml:space="preserve"><value>Seyahat Sigortası</value></data>
+	<data name="Information" xml:space="preserve"><value>Bilgi</value></data>
+	<data name="TourPlan" xml:space="preserve"><value>Tur Planı</value></data>
+	<data name="Reviews" xml:space="preserve"><value>Yorumlar</value></data>
+	<data name="Person" xml:space="preserve"><value>Kişi</value></data>
+	<data name="Description" xml:space="preserve"><value>Açıklama</value></data>
+	<data name="NoDescription" xml:space="preserve"><value>Açıklama bulunmuyor.</value></data>
+	<data name="DailyTourPlan" xml:space="preserve"><value>Gün Gün Tur Planı</value></data>
+	<data name="TravelerReviews" xml:space="preserve"><value>Gezgin Yorumları</value></data>
+	<data name="NoReviewsYet" xml:space="preserve"><value>Henüz yorum yapılmamış. İlk yorumu siz yapın!</value></data>
+	<data name="LeaveAReview" xml:space="preserve"><value>Bir Yorum Bırakın</value></data>
+	<data name="YourName" xml:space="preserve"><value>Adınız</value></data>
+	<data name="5_Excellent" xml:space="preserve"><value>5 - Mükemmel</value></data>
+	<data name="4_VeryGood" xml:space="preserve"><value>4 - Çok İyi</value></data>
+	<data name="3_Good" xml:space="preserve"><value>3 - İyi</value></data>
+	<data name="2_Bad" xml:space="preserve"><value>2 - Kötü</value></data>
+	<data name="1_Terrible" xml:space="preserve"><value>1 - Berbat</value></data>
+	<data name="YourComment" xml:space="preserve"><value>Yorumunuz...</value></data>
+	<data name="SubmitReview" xml:space="preserve"><value>Yorumu Gönder</value></data>
+	<data name="AvailableDates" xml:space="preserve"><value>Mevcut Tarihler</value></data>
+	<data name="NoAvailableDates" xml:space="preserve"><value>Uygun Tarih Bulunmuyor</value></data>
+	<data name="SelectTourDate" xml:space="preserve"><value>Tur Tarihi Seçiniz</value></data>
+	<data name="ChooseDate" xml:space="preserve"><value>Tarih Seçin</value></data>
+	<data name="Left" xml:space="preserve"><value>Kişi Kaldı</value></data>
+	<data name="Examine" xml:space="preserve"><value>İncele</value></data>
+</root>

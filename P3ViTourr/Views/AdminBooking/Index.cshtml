@@ -1,0 +1,579 @@
+﻿@model List<P3ViTourr.Dtos.BookingDtos.ResultBookingDto>
+@using P3ViTourr.Dtos.BookingDtos
+@using P3ViTourr.Dtos.TourDtos
+@{
+    ViewData["Title"] = "Tüm Rezervasyonlar";
+    Layout = "~/Views/Shared/_TourLayout.cshtml";
+
+    var tours = ViewBag.Tours as List<ResultTourDto> ?? new List<ResultTourDto>();
+
+    string GetSymbol(ResultBookingDto item)
+    {
+        var tour = tours.FirstOrDefault(t => t.Id == item.TourId);
+        if (tour == null) return "₺";
+        decimal u = item.ParticipantCount > 0 ? item.TotalPrice / item.ParticipantCount : item.TotalPrice;
+        if (tour.PriceUSD != null && u == tour.PriceUSD) return "$";
+        if (tour.PriceEUR != null && u == tour.PriceEUR) return "€";
+        return "₺";
+    }
+
+    var total = Model?.Count ?? 0;
+    var confirmed = Model?.Count(x => x.BookingStatus == "Confirmed" || x.BookingStatus == "Onaylandı") ?? 0;
+    var pending = Model?.Count(x => x.BookingStatus != "Confirmed" && x.BookingStatus != "Onaylandı" && x.BookingStatus != "Cancelled" && x.BookingStatus != "İptal Edildi") ?? 0;
+    var cancelled = Model?.Count(x => x.BookingStatus == "Cancelled" || x.BookingStatus == "İptal Edildi") ?? 0;
+    var totalPeople = Model?.Sum(x => x.ParticipantCount) ?? 0;
+    var totalRev = Model?.Sum(x => x.TotalPrice) ?? 0m;
+}
+
+@section Styles {
+    <style>
+        .bookings-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .bookings-header-left .eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .bookings-header-left .page-title {
+            margin: 0 0 6px;
+        }
+
+        .bookings-header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-export {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #10b981;
+            color: #fff;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-family: 'DM Sans',sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s,transform .15s;
+            text-decoration: none;
+            box-shadow: 0 3px 10px rgba(16,185,129,.3);
+        }
+
+            .btn-export:hover {
+                background: #059669;
+                transform: translateY(-1px);
+            }
+
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px;
+            box-shadow: var(--sh-sm);
+            font-size: 13px;
+        }
+
+            .stat-pill i {
+                font-size: 15px;
+                color: var(--accent);
+            }
+
+            .stat-pill .val {
+                font-weight: 700;
+                color: var(--navy);
+            }
+
+            .stat-pill .lbl {
+                color: var(--text-muted);
+            }
+
+        .bookings-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--sh-sm);
+            overflow: hidden;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            background: #fafbfd;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-wrap-sm {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 12px;
+        }
+
+            .search-wrap-sm i {
+                color: var(--text-muted);
+                font-size: 13px;
+            }
+
+            .search-wrap-sm input {
+                border: none;
+                outline: none;
+                font-family: 'DM Sans',sans-serif;
+                font-size: 12.5px;
+                width: 160px;
+            }
+
+        .filter-row select {
+            font-family: 'DM Sans',sans-serif;
+            font-size: 12.5px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 12px;
+            color: var(--text-main);
+            background: #fff;
+            outline: none;
+        }
+
+            .filter-row select:focus {
+                border-color: var(--accent);
+            }
+
+        .filter-count {
+            margin-left: auto;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+            .filter-count span {
+                font-weight: 700;
+                color: var(--navy);
+            }
+
+        .bookings-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .bookings-table thead th {
+                background: var(--surface);
+                padding: 13px 18px;
+                font-size: 11px;
+                font-weight: 700;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                border-bottom: 1px solid var(--border);
+                text-align: left;
+                white-space: nowrap;
+            }
+
+            .bookings-table tbody tr {
+                border-bottom: 1px solid rgba(0,0,0,.05);
+                transition: background .12s;
+                animation: rowSlide .35s ease both;
+            }
+
+                .bookings-table tbody tr:last-child {
+                    border-bottom: none;
+                }
+
+                .bookings-table tbody tr:hover {
+                    background: rgba(26,107,74,.025);
+                }
+
+        @@keyframes rowSlide {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bookings-table tbody td {
+            padding: 14px 18px;
+            font-size: 13.5px;
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        .customer-cell {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .customer-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg,var(--accent),#2d9966);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .customer-name {
+            font-weight: 600;
+            font-size: 13.5px;
+            color: var(--navy);
+            display: block;
+        }
+
+        .customer-email {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 1px;
+            display: block;
+        }
+
+        .phone-cell {
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+            .phone-cell i {
+                color: var(--accent);
+                font-size: 12px;
+            }
+
+        .date-cell {
+            font-size: 13px;
+        }
+
+        .date-main {
+            font-weight: 600;
+            color: var(--navy);
+        }
+
+        .date-time {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .people-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--accent-lite);
+            color: var(--accent-dk);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .price-val {
+            font-family: 'Instrument Serif',serif;
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--accent-dk);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+            .status-badge::before {
+                content: '';
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: currentColor;
+            }
+
+        .status-confirmed {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-act {
+            width: 33px;
+            height: 33px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background .15s,transform .15s;
+            text-decoration: none;
+        }
+
+            .btn-act:hover {
+                transform: translateY(-2px);
+            }
+
+        .btn-detail {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+            .btn-detail:hover {
+                background: #bae6fd;
+            }
+
+        .btn-approve {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+            .btn-approve:hover {
+                background: #bbf7d0;
+            }
+
+        .btn-cancel {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+            .btn-cancel:hover {
+                background: #fecaca;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 64px 24px;
+            color: var(--text-muted);
+        }
+
+            .empty-state i {
+                font-size: 48px;
+                display: block;
+                margin-bottom: 14px;
+                opacity: .3;
+            }
+
+            .empty-state h4 {
+                font-size: 22px;
+                color: var(--navy);
+                margin-bottom: 6px;
+            }
+    </style>
+}
+
+<!-- Header -->
+<div class="bookings-header">
+    <div class="bookings-header-left">
+        <p class="eyebrow">Rezervasyonlar</p>
+        <h1 class="page-title">Tüm Rezervasyonlar</h1>
+    </div>
+    <div class="bookings-header-right">
+        @if (Model != null && Model.Any())
+        {
+            <button id="btnExport" class="btn-export">
+                <i class="bi bi-file-earmark-excel-fill"></i> Excel İndir
+            </button>
+        }
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-bar">
+    <div class="stat-pill"><i class="bi bi-calendar2-check-fill"></i><span class="val">@total</span><span class="lbl">Toplam Rezervasyon</span></div>
+    <div class="stat-pill"><i class="bi bi-check-circle-fill" style="color:#10b981;"></i><span class="val">@confirmed</span><span class="lbl">Onaylandı</span></div>
+    <div class="stat-pill"><i class="bi bi-clock-fill" style="color:#f59e0b;"></i><span class="val">@pending</span><span class="lbl">Bekliyor</span></div>
+    <div class="stat-pill"><i class="bi bi-x-circle-fill" style="color:#ef4444;"></i><span class="val">@cancelled</span><span class="lbl">İptal</span></div>
+    <div class="stat-pill"><i class="bi bi-people-fill"></i><span class="val">@totalPeople</span><span class="lbl">Toplam Kişi</span></div>
+</div>
+
+<!-- Tablo -->
+<div class="bookings-card">
+    @if (Model != null && Model.Any())
+    {
+        <div class="filter-row">
+            <div class="search-wrap-sm">
+                <i class="bi bi-search"></i>
+                <input type="text" id="bookingSearch" placeholder="Müşteri ara…" oninput="filterBookings()">
+            </div>
+            <select id="filterStatus" onchange="filterBookings()">
+                <option value="">Tüm Durumlar</option>
+                <option value="onaylandi">Onaylandı</option>
+                <option value="bekliyor">Bekliyor</option>
+                <option value="iptal">İptal</option>
+            </select>
+            <div class="filter-count">
+                <span id="visibleCount">@total</span> / @total rezervasyon
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="bookings-table" id="bookingTable">
+                <thead>
+                    <tr>
+                        <th>Müşteri</th>
+                        <th>Telefon</th>
+                        <th>Kayıt Tarihi</th>
+                        <th>Kişi</th>
+                        <th>Tutar</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody id="bookingBody">
+                    @foreach (var item in Model)
+                    {
+                        var isConfirmed = item.BookingStatus == "Confirmed" || item.BookingStatus == "Onaylandı";
+                        var isCancelled = item.BookingStatus == "Cancelled" || item.BookingStatus == "İptal Edildi";
+                        var statusKey = isConfirmed ? "onaylandi" : isCancelled ? "iptal" : "bekliyor";
+                        var initial = item.CustomerName?.Substring(0, 1).ToUpper() ?? "?";
+                        var symbol = GetSymbol(item);
+
+                        <tr data-name="@item.CustomerName?.ToLower()" data-status="@statusKey">
+                            <td>
+                                <div class="customer-cell">
+                                    <div class="customer-avatar">@initial</div>
+                                    <div>
+                                        <span class="customer-name">@item.CustomerName</span>
+                                        <span class="customer-email">@item.CustomerEmail</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="phone-cell"><i class="bi bi-telephone-fill"></i> @item.CustomerPhone</span></td>
+                            <td>
+                                <div class="date-cell">
+                                    <div class="date-main">@item.BookingDate.ToString("dd MMM yyyy")</div>
+                                    <div class="date-time">@item.BookingDate.ToString("HH:mm")</div>
+                                </div>
+                            </td>
+                            <td><span class="people-badge"><i class="bi bi-people-fill"></i> @item.ParticipantCount</span></td>
+                            <td><span class="price-val">@symbol@item.TotalPrice.ToString("N0")</span></td>
+                            <td>
+                                @if (isConfirmed)
+                                {
+                                    <span class="status-badge status-confirmed">Onaylandı</span>
+                                }
+                                else if (isCancelled)
+                                {
+
+                                    <span class="status-badge status-cancelled">İptal Edildi</span>
+                                }
+                                else
+                                {
+
+                                    <span class="status-badge status-pending">Bekliyor</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <a href="/AdminBooking/BookingDetail/@item.Id" class="btn-act btn-detail" title="Detay"><i class="bi bi-eye-fill"></i></a>
+                                    @if (!isConfirmed && !isCancelled)
+                                    {
+                                        <a href="/AdminBooking/ApproveBooking/@item.Id" class="btn-act btn-approve" title="Onayla"><i class="bi bi-check-lg"></i></a>
+                                    }
+                                    @if (!isCancelled)
+                                    {
+                                        <a href="/AdminBooking/CancelBooking/@item.Id" class="btn-act btn-cancel" title="İptal Et"
+                                           onclick="return confirm('Bu rezervasyonu iptal etmek istediğinize emin misiniz?')">
+                                            <i class="bi bi-x-lg"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="bi bi-calendar-x"></i>
+            <h4>Rezervasyon Bulunamadı</h4>
+            <p style="font-size:13.5px;">Henüz hiç rezervasyon bulunmuyor.</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script>
+        const btnExport = document.getElementById('btnExport');
+        if (btnExport) {
+            btnExport.addEventListener('click', () => {
+                const wb = XLSX.utils.table_to_book(document.getElementById('bookingTable'), { sheet: 'Rezervasyonlar' });
+                XLSX.writeFile(wb, 'Tum_Rezervasyonlar.xlsx');
+            });
+        }
+
+        function filterBookings() {
+            const search  = document.getElementById('bookingSearch').value.toLowerCase().trim();
+            const status  = document.getElementById('filterStatus').value;
+            const rows    = document.querySelectorAll('#bookingBody tr');
+            let visible   = 0;
+            rows.forEach(row => {
+                const name    = row.dataset.name   || '';
+                const rowStat = row.dataset.status || '';
+                const ok = (!search || name.includes(search)) && (!status || rowStat === status);
+                row.style.display = ok ? '' : 'none';
+                if (ok) visible++;
+            });
+            document.getElementById('visibleCount').textContent = visible;
+        }
+    </script>
+}

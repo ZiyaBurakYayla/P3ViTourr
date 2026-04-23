@@ -1,0 +1,105 @@
+﻿@using Microsoft.AspNetCore.Localization
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<P3ViTourr.SharedResource> L
+
+<style>
+    .breadcumb-section {
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        padding: 80px 0 60px;
+        overflow: hidden;
+    }
+
+        .breadcumb-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(13,17,23,0.72) 0%, rgba(13,17,23,0.45) 100%);
+        }
+
+        .breadcumb-section .tf-container {
+            position: relative;
+            z-index: 2;
+        }
+
+        .breadcumb-section .title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 700;
+            color: #fff;
+            text-align: center;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+
+    .breadcumb-list {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .breadcumb-list li {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.6);
+            letter-spacing: 0.5px;
+        }
+
+            .breadcumb-list li a {
+                color: var(--primary, #1a6b4a);
+                text-decoration: none;
+                transition: opacity .3s;
+            }
+
+                .breadcumb-list li a:hover {
+                    opacity: .8;
+                }
+
+            .breadcumb-list li:not(:first-child)::before {
+                content: '/';
+                margin-right: 10px;
+                color: rgba(255,255,255,0.3);
+            }
+
+    .breadcumb-section::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, var(--primary, #1a6b4a), transparent);
+    }
+
+    .bcrumb-ab {
+        display: block;
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        pointer-events: none;
+        z-index: 3;
+    }
+</style>
+
+<section class="breadcumb-section"
+         style="background-image: url('https://vitourwp.themesflat.co/wp-content/uploads/2024/05/page-title-e1715311291465.webp');">
+    <div class="tf-container">
+        <div class="row">
+            <div class="col-lg-12 center z-index1">
+                <h1 class="title">@L["CurrentTours"]</h1>
+                <ul class="breadcumb-list flex-five">
+                    <li><a href="/">@L["Home"]</a></li>
+                    <li><span>@L["TourPackages"]</span></li>
+                </ul>
+                <img class="bcrumb-ab" src="~/vitour/assets/images/page/mask-bcrumb.png" alt="">
+            </div>
+        </div>
+    </div>
+</section>
