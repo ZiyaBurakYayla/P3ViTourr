@@ -20,7 +20,7 @@ namespace P3ViTourr.Services.EmailServices
             using (var client = new MailKit.Net.Smtp.SmtpClient())
             {
                 await client.ConnectAsync("smtp.gmail.com", 587, false);
-                await client.AuthenticateAsync("ziyayayla75@gmail.com", "yrze zcph vbgq ikwg");
+                await client.AuthenticateAsync("xxx@gmail.com", "key");
                 await client.SendAsync(mimeMessage);
                 await client.DisconnectAsync(true);
             }
