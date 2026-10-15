@@ -1,4 +1,4 @@
-🌿 P3ViTourr — Tur Rezervasyon Yönetim Sistemi
+🌿 ViTour — Tur Rezervasyon Yönetim Sistemi
 <p align="center">
   <img src="https://img.shields.io/badge/.NET-6.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white"/>
   <img src="https://img.shields.io/badge/ASP.NET_Core-MVC-512BD4?style=for-the-badge&logo=dotnet&logoColor=white"/>
